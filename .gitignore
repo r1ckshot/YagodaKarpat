@@ -49,3 +49,8 @@ CLAUDE.md
 
 # raw pre-processing source assets — not used by the build (see public/ for optimized versions)
 /assets/
+
+# local Claude Code rules and config: never committed (the repo is public)
+.claude/rules/
+.claude/devflow.json
+.claude/backup/
