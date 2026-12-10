@@ -14,7 +14,7 @@ export default function Highlight({
   children,
   inView,
   color = 'blueberry',
-  delay = 1.4,
+  delay = 0.6,
   className = 'font-semibold text-dark/90',
   as: Tag = 'span',
 }: HighlightProps) {

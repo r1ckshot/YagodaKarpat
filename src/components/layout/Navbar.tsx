@@ -17,10 +17,13 @@ const NAV_LINKS = [
   { key: 'contact',   href: '#contact' },
 ] as const;
 
+const isNearTop = (y: number) => y < 50;
+const isScrollingDown = (y: number, goingDown: boolean) => goingDown && !isNearTop(y);
+
 export default function Navbar() {
   const t = useTranslations('nav');
-  const { y, direction } = useScrollPosition();
-  const isAtTop = y < 50;
+  const isAtTop = useScrollPosition(isNearTop);
+  const scrollingDown = useScrollPosition(isScrollingDown);
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Close menu when resizing to desktop
@@ -32,7 +35,7 @@ export default function Navbar() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const isHidden = direction === 'down' && !isAtTop && !menuOpen;
+  const isHidden = scrollingDown && !menuOpen;
 
   return (
     <header
@@ -46,7 +49,7 @@ export default function Navbar() {
         className={`h-16 transition-colors duration-200 border-b ${
           isAtTop && !menuOpen
             ? 'bg-transparent border-transparent'
-            : 'bg-dark/90 backdrop-blur-sm border-cream/10'
+            : 'bg-dark/95 border-cream/10'
         }`}
       >
         <div
@@ -122,7 +125,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.2, ease: [0, 0, 0.2, 1] }}
-            className="lg:hidden bg-dark/95 backdrop-blur-sm border-b border-cream/10 overflow-y-auto max-h-[calc(100dvh-4rem)]"
+            className="lg:hidden bg-dark/95 border-b border-cream/10 overflow-y-auto max-h-[calc(100dvh-4rem)]"
             style={{
               paddingLeft:  'env(safe-area-inset-left, 0px)',
               paddingRight: 'env(safe-area-inset-right, 0px)',

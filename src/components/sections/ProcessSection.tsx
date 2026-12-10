@@ -27,11 +27,14 @@ interface StepData {
 }
 
 // ── Desktop animation: circle[i] → path[i] → circle[i+1] → ... ────────────────
-const BASE_DELAY  = 0.3;
-const CIRCLE_DUR  = 0.5;
-const PATH_DUR    = 0.8;
-const circleDelay = (i: number) => BASE_DELAY + i * (CIRCLE_DUR + PATH_DUR);
-const pathDelay   = (i: number) => circleDelay(i) + CIRCLE_DUR;
+// The next circle starts every STEP; the whole run ends at about 3.55 s.
+const BASE_DELAY  = 0.2;
+const STEP        = 0.7;
+const CIRCLE_DUR  = 0.45;
+const PATH_DUR    = 0.45;
+const TEXT_DUR    = 0.45;
+const circleDelay = (i: number) => BASE_DELAY + i * STEP;
+const pathDelay   = (i: number) => circleDelay(i) + 0.3;
 
 // ── Wavy W-path SVG ──────────────────────────────────────────────────────────
 // Container: h-[28rem] = 448px  →  viewBox "0 0 1000 448"
@@ -123,7 +126,7 @@ function DesktopTimeline({ steps }: { steps: StepData[] }) {
               className="mt-4"
               initial={{ opacity: 0, y: 10 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.45, delay: circleDelay(i) + 0.1, ease: EASING.enter }}
+              transition={{ duration: TEXT_DUR, delay: circleDelay(i) + 0.1, ease: EASING.enter }}
             >
               <StepContent step={step} index={i} />
             </m.div>

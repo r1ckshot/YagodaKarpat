@@ -5,10 +5,10 @@ import { ArrowUp } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
 
 const SHOW_AFTER_PX = 400;
+const isPastThreshold = (y: number) => y > SHOW_AFTER_PX;
 
 export default function ScrollToTop() {
-  const { y } = useScrollPosition();
-  const visible = y > SHOW_AFTER_PX;
+  const visible = useScrollPosition(isPastThreshold);
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 

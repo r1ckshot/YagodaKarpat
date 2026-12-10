@@ -16,10 +16,18 @@ const HOLD_MS    = 200;
 
 export default function PageTransition() {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const stripes = refs.current.filter(Boolean) as HTMLDivElement[];
-    if (!stripes.length) return;
+    const root = rootRef.current;
+    if (!root || !stripes.length) return;
+
+    // The stripes are rendered and promoted to compositor layers only while a transition runs.
+    const setActive = (active: boolean) => {
+      root.style.visibility = active ? 'visible' : 'hidden';
+      stripes.forEach(el => { el.style.willChange = active ? 'transform' : ''; });
+    };
 
     const set = (el: HTMLDivElement, tx: string, tr = '') => {
       el.style.transition = tr;
@@ -27,6 +35,7 @@ export default function PageTransition() {
     };
 
     registerCoverHandler(() => new Promise<void>(resolve => {
+      setActive(true);
       // Stripes enter from right, top-to-bottom stagger
       stripes.forEach((el, i) =>
         set(el, '0%', `transform ${DUR_IN_MS}ms ${EASE_IN} ${i * STAGGER_MS}ms`)
@@ -41,13 +50,16 @@ export default function PageTransition() {
           set(el, '-100%', `transform ${DUR_OUT_MS}ms ${EASE_OUT}`)
         );
         const totalOut = DUR_OUT_MS;
-        setTimeout(() => stripes.forEach(el => set(el, '100%')), totalOut);
+        setTimeout(() => {
+          stripes.forEach(el => set(el, '100%'));
+          setActive(false);
+        }, totalOut);
       }, HOLD_MS);
     });
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[101] pointer-events-none">
+    <div ref={rootRef} className="invisible fixed inset-0 z-[101] pointer-events-none">
       {STRIPES.map((color, i) => (
         <div
           key={i}
@@ -57,7 +69,6 @@ export default function PageTransition() {
             inset:           0,
             backgroundColor: color,
             transform:       'translateX(100%)',
-            willChange:      'transform',
           }}
         />
       ))}

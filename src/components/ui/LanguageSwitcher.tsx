@@ -101,7 +101,7 @@ export default function LanguageSwitcher({ variant = 'dropdown' }: LanguageSwitc
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full mt-2 bg-dark/95 backdrop-blur-sm border border-cream/10 rounded-xl overflow-hidden min-w-[148px] shadow-lg z-10"
+            className="absolute right-0 top-full mt-2 bg-dark/95 border border-cream/10 rounded-xl overflow-hidden min-w-[148px] shadow-lg z-10"
           >
             {LOCALES.map(({ code, label }) => (
               <button

@@ -1,28 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
 
-type ScrollDirection = 'up' | 'down';
-
-interface ScrollPosition {
-  y: number;
-  direction: ScrollDirection;
-}
-
 /**
- * Tracks scroll position and direction with a single shared listener per consumer,
- * throttled to one state update per animation frame (instead of one per scroll event).
+ * Derives a flag from the scroll position, checked at most once per animation frame.
+ * The component re-renders only when the flag flips, not on every scroll frame.
+ * `select` must be stable (define it outside the component).
  */
-export function useScrollPosition(): ScrollPosition {
-  const [state, setState] = useState<ScrollPosition>({ y: 0, direction: 'up' });
+export function useScrollPosition(select: (y: number, goingDown: boolean) => boolean): boolean {
+  const [flag, setFlag] = useState(() => select(0, false));
   const lastY = useRef(0);
   const ticking = useRef(false);
 
   useEffect(() => {
     const readScroll = () => {
       const currentY = window.scrollY;
-      setState({
-        y: currentY,
-        direction: currentY > lastY.current ? 'down' : 'up',
-      });
+      setFlag(select(currentY, currentY > lastY.current));
       lastY.current = currentY;
     };
 
@@ -35,10 +26,13 @@ export function useScrollPosition(): ScrollPosition {
       });
     };
 
-    readScroll(); // sync state immediately in case the page loads already scrolled
+    // Sync at once in case the page mounts already scrolled (locale switch). That is not a
+    // scroll down, so the navbar stays visible.
+    lastY.current = window.scrollY;
+    readScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [select]);
 
-  return state;
+  return flag;
 }

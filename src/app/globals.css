@@ -56,6 +56,21 @@ html.yk-intro .yk-fly {
 @keyframes yk-fade-out { to   { opacity: 0; visibility: hidden; } }
 @keyframes yk-fly      { from { transform: translateY(var(--yk-fly-y, 0px)) scale(1.1); } }
 
+/* ── Scroll reveal ─────────────────────────────────────────────────────────
+   SectionReveal sets data-shown: "in" (scrolled into view, animate) or "now"
+   (already on screen at mount, no animation). */
+.reveal { opacity: 0; transform: translateY(var(--reveal-y, 24px)); }
+.reveal[data-shown] { opacity: 1; transform: none; }
+.reveal[data-shown="in"] {
+  transition-property: opacity, transform;
+  transition-duration: 0.6s;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transform: none; }
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--color-dark);

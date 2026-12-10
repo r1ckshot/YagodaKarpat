@@ -14,13 +14,13 @@ import Highlight from '@/components/ui/Highlight';
 
 export default function AboutSection() {
   const t = useTranslations();
-  const sectionRef = useRef(null);
-  const inView = useInView(sectionRef, { once: true, amount: 0.2 });
+  // Underlines start when the text itself is well on screen, not when the tall section appears.
+  const textRef = useRef(null);
+  const inView = useInView(textRef, { once: true, margin: '0px 0px -20% 0px' });
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   return (
     <section
-      ref={sectionRef}
       id="about"
       className="relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center py-[clamp(4rem,8svh,7rem)]"
     >
@@ -52,10 +52,10 @@ export default function AboutSection() {
 
             {/* Paragraph 1 */}
             <SectionReveal delay={0.3} className="mb-[clamp(1rem,2.5svh,1.75rem)]">
-              <p className="font-body text-[clamp(1.1875rem,0.95rem_+_1vw,1.5625rem)] text-dark/70 leading-relaxed text-pretty">
+              <p ref={textRef} className="font-body text-[clamp(1.1875rem,0.95rem_+_1vw,1.5625rem)] text-dark/70 leading-relaxed text-pretty">
                 <span aria-hidden="true" className="font-heading text-[2em] text-blueberry/25 select-none" style={{ lineHeight: 0, display: 'inline-block', verticalAlign: '-0.15em' }}>&quot;</span>{' '}
                 {t('about.description1')}
-                <Highlight inView={inView} className="text-dark/90 font-medium" delay={1.4}>
+                <Highlight inView={inView} className="text-dark/90 font-medium" delay={0.8}>
                   {t('about.descriptionHighlight')}
                 </Highlight>
                 {t('about.description2')}
@@ -66,7 +66,7 @@ export default function AboutSection() {
             <SectionReveal delay={0.4}>
               <p className="font-body text-[clamp(1.1875rem,0.95rem_+_1vw,1.5625rem)] text-dark/70 leading-relaxed text-pretty">
                 {t('about.description3')}
-                <Highlight inView={inView} as="strong" delay={2.0}>
+                <Highlight inView={inView} as="strong" delay={1.5}>
                   {t('about.description3Help')}
                 </Highlight>
                 {' '}<span aria-hidden="true" className="font-heading text-[2em] text-blueberry/25 select-none" style={{ lineHeight: 0, display: 'inline-block', verticalAlign: '-0.15em' }}>&quot;</span>
