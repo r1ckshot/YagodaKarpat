@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { m, AnimatePresence } from 'framer-motion';
@@ -12,6 +12,7 @@ import SectionHeader from '@/components/ui/SectionHeader';
 import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import { type StaticImageData } from 'next/image';
+import { LIGHTBOX_SIZES, prefetchImages } from '@/lib/prefetchImages';
 
 import blueberryCollageImg  from '../../../public/images/gallery/blueberry-collage.webp';
 import blueberryBloomingImg from '../../../public/images/gallery/blueberry-blooming.webp';
@@ -27,6 +28,10 @@ const PHOTOS: { src: StaticImageData; alt: string }[] = [
   { src: blueberryAutumnImg,   alt: 'Поле лохини восени'             },
   { src: beginningCollageImg,  alt: 'Початок — висадка перших кущів' },
 ];
+
+// `sizes` of the cards in each layout, shared with the prefetch below
+const FAN_SIZES = '(min-width: 1024px) 20vw';
+const CAROUSEL_SIZES = '90vw';
 
 // ── Desktop: fan / card-pyramid spread ────────────────────────────────────────
 //
@@ -99,7 +104,7 @@ function FanGrid({ onOpen }: { onOpen: (i: number) => void }) {
               placeholder="blur"
               className="object-cover transition-transform duration-700 ease-out
                          group-hover:scale-[1.04]"
-              sizes="(min-width: 1024px) 20vw"
+              sizes={FAN_SIZES}
             />
             {/* subtle dark tint on hover */}
             <div className="absolute inset-0 bg-dark/0 group-hover:bg-dark/8
@@ -167,7 +172,7 @@ function MobileGallery({
             aria-label={PHOTOS[active].alt}
           >
             <Image src={PHOTOS[active].src} alt={PHOTOS[active].alt} fill
-              placeholder="blur" className="object-cover" sizes="90vw" />
+              placeholder="blur" className="object-cover" sizes={CAROUSEL_SIZES} />
           </m.button>
         </AnimatePresence>
 
@@ -233,6 +238,23 @@ export default function GallerySection() {
   const [direction,   setDirection]   = useState(1);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
+  // One screen before the gallery: fetch the cards (the carousel shows one at a time,
+  // so the rest would load on tap) and the full-screen versions.
+  const sectionRef = useRef<HTMLElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const sources = PHOTOS.map(p => p.src);
+      const isCarousel = carouselRef.current?.offsetParent != null; // null when CSS-hidden
+      prefetchImages(sources, isCarousel ? CAROUSEL_SIZES : FAN_SIZES);
+      prefetchImages(sources, LIGHTBOX_SIZES);
+    }, { rootMargin: '100% 0px' });
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   // Infinite loop — last photo wraps to first and vice versa
   const goNext = useCallback(() => { setDirection(1);  setActive(a => (a + 1) % PHOTOS.length); }, []);
   const goPrev = useCallback(() => { setDirection(-1); setActive(a => (a - 1 + PHOTOS.length) % PHOTOS.length); }, []);
@@ -256,6 +278,7 @@ export default function GallerySection() {
 
   return (
     <section
+      ref={sectionRef}
       id="gallery"
       className="relative bg-dark min-h-[100svh] flex flex-col justify-center [overflow-x:clip]
                  py-[clamp(4rem,8svh,7rem)]
@@ -307,7 +330,7 @@ export default function GallerySection() {
         </div>
 
         {/* Carousel: portrait < 1024px only */}
-        <div className="lg:hidden
+        <div ref={carouselRef} className="lg:hidden
                         [@media_(orientation:landscape)_and_(max-height:500px)]:hidden
                         [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:hidden">
           <SectionReveal delay={0.2}>

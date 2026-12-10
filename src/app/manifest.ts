@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#008549',
     icons: [
       {
-        src: '/images/logo/blueberry.webp',
+        src: '/images/logo/blueberry-v1.webp',
         sizes: 'any',
         type: 'image/webp',
       },

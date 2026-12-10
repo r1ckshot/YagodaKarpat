@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image, { type StaticImageData } from 'next/image';
+import { LIGHTBOX_SIZES, isImageLoaded, markImageLoaded } from '@/lib/prefetchImages';
 
 interface LightboxImageProps {
   src: StaticImageData;
@@ -10,7 +11,7 @@ interface LightboxImageProps {
 
 /** Full-size lightbox photo — blurred placeholder background, fades in once loaded. */
 export default function LightboxImage({ src, alt }: LightboxImageProps) {
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => isImageLoaded(src, LIGHTBOX_SIZES));
   const { width: iw, height: ih } = src;
 
   return (
@@ -28,9 +29,9 @@ export default function LightboxImage({ src, alt }: LightboxImageProps) {
         src={src}
         alt={alt}
         fill
-        onLoad={() => setLoaded(true)}
+        onLoad={() => { markImageLoaded(src, LIGHTBOX_SIZES); setLoaded(true); }}
         className={`object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-        sizes="96vw"
+        sizes={LIGHTBOX_SIZES}
       />
     </div>
   );

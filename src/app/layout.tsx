@@ -81,14 +81,14 @@ export default function RootLayout({
         {/* Picks the hero entrance (first visit / refresh) before first paint — see splashState.ts */}
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         {/* Preload logo layers — the hero entrance starts from the static HTML, before hydration */}
-        <link rel="preload" as="image" href="/images/logo/mountains.webp" fetchPriority="high" />
-        <link rel="preload" as="image" href="/images/logo/blueberry.webp" />
-        <link rel="preload" as="image" href="/images/logo/title.webp" />
-        <link rel="preload" as="image" href="/images/logo/bottom-wave.webp" />
-        <link rel="preload" as="image" href="/images/logo/bottom-title.webp" />
+        <link rel="preload" as="image" href="/images/logo/mountains-v1.webp" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/logo/blueberry-v1.webp" />
+        <link rel="preload" as="image" href="/images/logo/title-v1.webp" />
+        <link rel="preload" as="image" href="/images/logo/bottom-wave-v1.webp" />
+        <link rel="preload" as="image" href="/images/logo/bottom-title-v1.webp" />
         {/* Preload hero poster matching device orientation */}
-        <link rel="preload" as="image" href="/images/hero-poster-portrait.webp" media="(orientation: portrait)" fetchPriority="high" />
-        <link rel="preload" as="image" href="/images/hero-poster-landscape.webp" media="(orientation: landscape)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/hero-poster-portrait-v1.webp" media="(orientation: portrait)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/hero-poster-landscape-v2.webp" media="(orientation: landscape)" fetchPriority="high" />
         {/* JSON-LD — WebSite schema for Google site name in search results */}
         <script
           type="application/ld+json"

@@ -62,8 +62,8 @@ export default function Navbar() {
 
           {/* Logo */}
           <a href="#hero" className="flex items-center gap-2 sm:gap-3.5 shrink-0">
-            <Image src="/images/logo/blueberry.webp" alt="" width={256} height={196} className="h-9 w-auto" />
-            <Image src="/images/logo/title.webp" alt="Ягода Карпат" width={757} height={107} className="h-7 w-auto" />
+            <Image src="/images/logo/blueberry-v1.webp" alt="" width={256} height={196} className="h-9 w-auto" />
+            <Image src="/images/logo/title-v1.webp" alt="Ягода Карпат" width={757} height={107} className="h-7 w-auto" />
           </a>
 
           {/* Desktop: nav + language + mountains */}
@@ -82,7 +82,7 @@ export default function Navbar() {
           </div>
 
           <Image
-            src="/images/logo/mountains.webp"
+            src="/images/logo/mountains-v1.webp"
             alt="" width={527} height={225}
             className="hidden lg:block h-9 w-auto opacity-75 shrink-0"
           />
@@ -90,7 +90,7 @@ export default function Navbar() {
           {/* Tablet/mobile: mountains + burger */}
           <div className="flex lg:hidden items-center gap-3 shrink-0">
             <Image
-              src="/images/logo/mountains.webp"
+              src="/images/logo/mountains-v1.webp"
               alt="" width={527} height={225}
               className="hidden sm:block h-8 w-auto opacity-75"
             />

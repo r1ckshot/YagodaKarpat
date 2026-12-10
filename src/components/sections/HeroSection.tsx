@@ -90,10 +90,10 @@ export default function HeroSection() {
             autoPlay muted loop playsInline aria-hidden="true"
             onPlaying={() => { if (portraitPosterRef.current) portraitPosterRef.current.style.opacity = '0'; }}
           >
-            <source src="/videos/hero-portrait.mp4" />
+            <source src="/videos/hero-portrait-v1.mp4" />
           </video>
         )}
-        <img ref={portraitPosterRef} src="/images/hero-poster-portrait.webp" alt="" aria-hidden="true"
+        <img ref={portraitPosterRef} src="/images/hero-poster-portrait-v1.webp" alt="" aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
       </div>
 
@@ -106,10 +106,10 @@ export default function HeroSection() {
             autoPlay muted loop playsInline aria-hidden="true"
             onPlaying={() => { if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '0'; }}
           >
-            <source src="/videos/hero-landscape.mp4" />
+            <source src="/videos/hero-landscape-v2.mp4" />
           </video>
         )}
-        <img ref={landscapePosterRef} src="/images/hero-poster-landscape.webp" alt=""
+        <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v2.webp" alt=""
           className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
       </div>
 
