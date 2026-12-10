@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState, useEffect, useSyncExternalStore } from 'react';
-import { useTranslations, useLocale } from 'next-intl';
-import { m } from 'framer-motion';
+import { useRef, useEffect, useSyncExternalStore } from 'react';
+import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
 import { isSeasonOpen } from '@/config/season';
-import { EASING } from '@/lib/animations';
-import { isSplashPending, SPLASH_DURATION_OFFSET } from '@/lib/splashState';
+import { entrance } from '@/lib/animations';
+import HeroLogo from '@/components/ui/HeroLogo';
+import IntroSplash from '@/components/sections/IntroSplash';
 
 const ACCENT_WORDS = new Set(['лохина', 'blueberries']);
 
@@ -39,28 +39,34 @@ function useSeasonOpen(): boolean | null {
   return useSyncExternalStore(emptySubscribe, () => isSeasonOpen(), () => null);
 }
 
+// Entrance timeline, seconds: [first visit (after the cream splash), refresh].
+// The logo layers have their own timings in HeroLogo (assembled by ~2.25 s, flight
+// 2.35-3.1 s); the splash cream dissolves at 2.5-3.2 s (globals.css).
+const T = {
+  tagline:   [3.0,  0.3 ],  // + per-word stagger below
+  underline: [3.7,  0.9 ],
+  subtitle:  [3.4,  0.55],
+  badge:     [3.6,  0.65],
+  cta:       [3.8,  0.75],
+  scroll:    [4.1,  1.0 ],
+} as const;
+const WORD_STAGGER = [0.06, 0.04] as const;
+
 export default function HeroSection() {
   const t = useTranslations('hero');
-  const locale = useLocale();
   const words = t('tagline').split(' ');
 
-  const [firstLoad] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    // Reduced motion: skip the whole entrance choreography, including the splash-offset wait.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-    return isSplashPending();
-  });
   const portraitVideoRef   = useRef<HTMLVideoElement>(null);
   const landscapeVideoRef  = useRef<HTMLVideoElement>(null);
   const portraitPosterRef  = useRef<HTMLImageElement>(null);
   const landscapePosterRef = useRef<HTMLImageElement>(null);
-  const splashOffset = firstLoad ? SPLASH_DURATION_OFFSET : 0;
   const isLandscapeViewport = useIsLandscapeViewport();
   const seasonOpen = useSeasonOpen();
 
   // Runs when the active video (un)mounts — restore posters hidden by a previous
-  // onPlay (crossing the md boundary swaps videos), then nudge playback in case
-  // autoPlay was blocked; onPlay hides the poster again once frames are rolling
+  // video (crossing the md boundary swaps videos), then nudge playback in case
+  // autoPlay was blocked. onPlaying (not onPlay, which fires before any data has
+  // arrived) hides the poster only once frames are actually rolling.
   useEffect(() => {
     if (portraitPosterRef.current)  portraitPosterRef.current.style.opacity  = '1';
     if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '1';
@@ -68,46 +74,12 @@ export default function HeroSection() {
     landscapeVideoRef.current?.play().catch(() => {});
   }, [isLandscapeViewport]);
 
-  const titleWord = {
-    initial: { opacity: 0, filter: 'blur(10px)', y: 10 },
-    animate: {
-      opacity: 1,
-      filter: 'blur(0px)',
-      y: 0,
-      transition: firstLoad
-        ? { duration: 0.9, ease: EASING.smooth }
-        : { duration: 0 },
-    },
-  };
-
-  const titleContainer = {
-    initial: {},
-    animate: {
-      transition: {
-        staggerChildren: firstLoad ? 0.08 : 0,
-        delayChildren:   firstLoad ? 0.5 + splashOffset : 0,
-      },
-    },
-  };
-
-  const fadeUp = (delay: number) => ({
-    initial: { opacity: 0, y: 14 } as const,
-    animate: { opacity: 1, y: 0 } as const,
-    transition: firstLoad
-      ? { duration: 0.5, delay: delay + splashOffset, ease: EASING.enter }
-      : { duration: 0 },
-  });
-
-  const logoReveal = (delay = 0, duration = 0.4) => ({
-    initial: { opacity: 0 } as const,
-    animate: { opacity: 1 } as const,
-    transition: firstLoad
-      ? { delay: delay + splashOffset, duration }
-      : { duration: 0 },
-  });
-
   return (
-    <section id="hero" className="relative h-[100dvh] flex flex-col overflow-hidden">
+    // Two heights on purpose: the background fills the LARGE viewport (lvh, browser bars
+    // hidden) so no strip of the next section shows; the content lives in the SMALL
+    // viewport (svh, bars shown) so it is always visible. Neither changes while a mobile
+    // address bar slides in and out, so nothing rescales or jumps on scroll.
+    <section id="hero" className="relative h-[100lvh] overflow-hidden">
 
       {/* Portrait video — mobile only */}
       <div className="absolute inset-0 block md:hidden">
@@ -116,7 +88,7 @@ export default function HeroSection() {
             ref={portraitVideoRef}
             className="absolute inset-0 w-full h-full object-cover"
             autoPlay muted loop playsInline aria-hidden="true"
-            onPlay={() => { if (portraitPosterRef.current) portraitPosterRef.current.style.opacity = '0'; }}
+            onPlaying={() => { if (portraitPosterRef.current) portraitPosterRef.current.style.opacity = '0'; }}
           >
             <source src="/videos/hero-portrait.mp4" />
           </video>
@@ -132,7 +104,7 @@ export default function HeroSection() {
             ref={landscapeVideoRef}
             className="absolute inset-0 w-full h-full object-cover"
             autoPlay muted loop playsInline aria-hidden="true"
-            onPlay={() => { if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '0'; }}
+            onPlaying={() => { if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '0'; }}
           >
             <source src="/videos/hero-landscape.mp4" />
           </video>
@@ -146,125 +118,84 @@ export default function HeroSection() {
       {/* Extra overlay — mobile portrait only, slightly darker */}
       <div className="absolute inset-0 bg-dark/25 md:hidden" />
 
+      {/* First-visit cream splash — above the video, below the content */}
+      <IntroSplash />
+
+      {/* Visible area (svh) — above the cream splash */}
+      <div className="relative z-10 h-[100svh] flex flex-col">
+
       {/* Navbar spacer — small phones portrait (<640px) and all phones in landscape (<1024px) */}
       <div className="flex-none h-16 sm:h-0 [@media_(orientation:landscape)_and_(max-width:1023px)]:h-16" aria-hidden="true" />
 
       {/* Main content — fills available height, centres children */}
       <div
-        className="relative z-10 flex-1 flex flex-col items-center justify-center text-center w-full max-w-5xl mx-auto"
+        className="relative flex-1 flex flex-col items-center justify-center text-center w-full max-w-5xl mx-auto"
         style={{
           paddingLeft:  'max(1.5rem, env(safe-area-inset-left, 0px))',
           paddingRight: 'max(1.5rem, env(safe-area-inset-right, 0px))',
         }}
       >
 
-        {/* Logo — fluid width capped by both vw and dvh so it never overflows short viewports */}
-        <div className="w-[clamp(18rem,13rem_+_25vw,26rem)] max-w-[min(85vw,50dvh)] [@media_(min-height:680px)]:max-w-[85vw] flex flex-col items-center mb-[clamp(0.5rem,1.5dvh,1.25rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:hidden">
-          <div className="flex flex-col items-center w-full">
-            <m.img
-              src="/images/logo/mountains.webp"
-              alt="" aria-hidden="true" width={527} height={225}
-              className="w-[90%] h-auto"
-              {...logoReveal()}
-            />
-            <m.img
-              src="/images/logo/blueberry.webp"
-              alt="Ягода Карпат" width={256} height={196}
-              className="w-[35%] h-auto -mt-[7%]"
-              {...logoReveal()}
-            />
-            <m.img
-              src="/images/logo/title.webp"
-              alt="" aria-hidden="true" width={757} height={107}
-              className="w-full h-auto mt-[1%]"
-              {...logoReveal()}
-            />
-          </div>
-
-          <m.img
-            src="/images/logo/bottom-wave.webp"
-            alt="" aria-hidden="true" width={681} height={89}
-            className="w-full h-auto"
-            {...logoReveal()}
-          />
-
-          {/* "Blueberry" text + glow */}
-          <div className="relative -mt-[7%] w-full flex justify-center">
-            <m.div
-              className="absolute inset-x-[34%] inset-y-1 bg-cream/80 rounded-full"
-              style={{ filter: 'blur(clamp(0.6rem, 1.2vw, 0.9rem))' }}
-              {...logoReveal(0.3, 0.5)}
-            />
-            <m.div
-              className="absolute inset-x-[9%] inset-y-3 bg-cream/30 rounded-full"
-              style={{ filter: 'blur(clamp(1.2rem, 2.2vw, 1.7rem))' }}
-              {...logoReveal(0.3, 0.6)}
-            />
-            <m.img
-              src="/images/logo/bottom-title.webp"
-              alt="" aria-hidden="true" width={937} height={366}
-              className="relative w-[35%] h-auto"
-              {...logoReveal(0.3, 0.5)}
-            />
-          </div>
-        </div>
+        {/* Logo — fluid width capped by both vw and svh so it never overflows short viewports.
+            On the first visit it assembles at the screen centre over the cream splash, then flies here. */}
+        <HeroLogo
+          overVideo
+          fly
+          className="flex w-[clamp(18rem,13rem_+_25vw,26rem)] max-w-[min(85vw,50svh)] [@media_(min-height:680px)]:max-w-[85vw] mb-[clamp(0.5rem,1.5svh,1.25rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:hidden"
+        />
 
         {/* Tagline */}
-        <m.h1
-          variants={titleContainer}
-          initial="initial"
-          animate="animate"
-          className="font-heading text-[clamp(2.375rem,1.775rem_+_2.475vw,3.75rem)] [@media_(max-width:380px)]:text-[1.625rem] text-cream leading-tight mb-[clamp(0.375rem,1dvh,0.75rem)] lg:whitespace-nowrap"
-        >
+        <h1 className="font-heading text-[clamp(2.375rem,1.775rem_+_2.475vw,3.75rem)] [@media_(max-width:380px)]:text-[1.625rem] text-cream leading-tight mb-[clamp(0.375rem,1svh,0.75rem)] lg:whitespace-nowrap">
           {words.map((word, i) => {
             const isAccent = ACCENT_WORDS.has(word.toLowerCase());
+            const wordStyle = entrance(
+              T.tagline[0] + i * WORD_STAGGER[0],
+              T.tagline[1] + i * WORD_STAGGER[1],
+              'yk-fade-up', 0.6,
+            );
             return isAccent ? (
-              <m.span key={`${i}-${locale}`} variants={titleWord} className="inline-block mr-[0.3em] last:mr-0 relative">
+              <span key={i} className="yk-in inline-block mr-[0.3em] last:mr-0 relative" style={wordStyle}>
                 {word}
-                <m.svg
+                <svg
                   viewBox="0 0 100 18"
                   className="absolute left-0 bottom-[-14px] w-full h-[18px]"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                   overflow="visible"
                 >
-                  <m.path
+                  {/* pathLength=1 + dasharray=1: the yk-draw keyframes slide the dash offset 1 -> 0 */}
+                  <path
                     d="M 2,9 C 16,3 32,15 50,9 C 66,3 84,15 94,8 C 96,7 98,5, 99,4"
                     stroke="color-mix(in srgb, var(--color-blueberry) 85%, transparent)"
                     strokeWidth="2.5"
                     fill="none"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={firstLoad ? {
-                      pathLength: { delay: 1.35 + splashOffset, duration: 1.1, ease: EASING.enter },
-                      opacity:    { delay: 1.35 + splashOffset, duration: 0.2 },
-                    } : {
-                      pathLength: { delay: 1.0, duration: 1.1, ease: EASING.enter },
-                      opacity:    { delay: 1.0, duration: 0.2 },
-                    }}
+                    pathLength={1}
+                    strokeDasharray={1}
+                    className="yk-in"
+                    style={entrance(T.underline[0], T.underline[1], 'yk-draw', 0.9)}
                   />
-                </m.svg>
-              </m.span>
+                </svg>
+              </span>
             ) : (
-              <m.span key={i} variants={titleWord} className="inline-block mr-[0.3em] last:mr-0">
+              <span key={i} className="yk-in inline-block mr-[0.3em] last:mr-0" style={wordStyle}>
                 {word}
-              </m.span>
+              </span>
             );
           })}
-        </m.h1>
+        </h1>
 
         {/* Subtitle */}
-        <m.p
-          {...fadeUp(1.7)}
-          className="font-body text-[clamp(1.25rem,1.1rem_+_0.9vw,1.75rem)] text-cream/80 mb-[clamp(0.375rem,1dvh,0.75rem)]"
+        <p
+          className="yk-in font-body text-[clamp(1.25rem,1.1rem_+_0.9vw,1.75rem)] text-cream/80 mb-[clamp(0.375rem,1svh,0.75rem)]"
+          style={entrance(T.subtitle[0], T.subtitle[1])}
         >
           {t('subtitle')}
-        </m.p>
+        </p>
 
         {/* Season status — min-h reserves the row so the badge appearing after mount causes no layout shift */}
-        <m.div {...fadeUp(2.15)} className="flex items-center gap-2.5 min-h-7 mb-[clamp(0.75rem,2.5dvh,1.75rem)]">
+        <div className="yk-in flex items-center gap-2.5 min-h-7 mb-[clamp(0.75rem,2.5svh,1.75rem)]" style={entrance(T.badge[0], T.badge[1])}>
           {seasonOpen !== null && (
             <>
               <span className="relative flex h-3.5 w-3.5">
@@ -276,10 +207,10 @@ export default function HeroSection() {
               </span>
             </>
           )}
-        </m.div>
+        </div>
 
         {/* CTA */}
-        <m.div {...fadeUp(2.55)} className="relative">
+        <div className="yk-in relative" style={entrance(T.cta[0], T.cta[1])}>
           <span className="absolute inset-0 rounded-full bg-forest animate-cta-pulse motion-reduce:hidden" />
           <a
             href="#about"
@@ -287,25 +218,23 @@ export default function HeroSection() {
           >
             {t('cta')}
           </a>
-        </m.div>
+        </div>
 
       </div>
 
       {/* Scroll indicator — absolute so it never pushes content up */}
-      <m.a
+      <a
         href="#about"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={firstLoad
-          ? { duration: 0.5, delay: 3.1 + splashOffset }
-          : { duration: 0 }}
-        className="absolute bottom-[clamp(1rem,2dvh,2rem)] left-0 right-0 z-10 flex justify-center [@media_(max-height:720px)]:hidden"
+        className="yk-in absolute bottom-[clamp(1rem,2svh,2rem)] left-0 right-0 z-10 flex justify-center [@media_(max-height:720px)]:hidden"
+        style={entrance(T.scroll[0], T.scroll[1], 'yk-fade')}
         aria-label="Scroll down"
       >
         <div className="animate-bounce motion-reduce:animate-none">
           <ChevronDown className="text-cream/40 hover:text-cream/70 transition-colors duration-200" size={28} />
         </div>
-      </m.a>
+      </a>
+
+      </div>
 
     </section>
   );

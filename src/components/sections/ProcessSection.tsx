@@ -218,12 +218,12 @@ export default function ProcessSection() {
   return (
     <section
       id="process"
-      className="relative bg-cream overflow-hidden min-h-[100dvh] flex flex-col justify-center py-[clamp(4rem,8dvh,7rem)]"
+      className="relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center py-[clamp(4rem,8svh,7rem)]"
     >
       <div className="relative max-w-6xl mx-auto px-6 w-full">
 
         {/* Section header */}
-        <div className="flex flex-col items-center text-center mb-[clamp(1.5rem,4dvh,3rem)]">
+        <div className="flex flex-col items-center text-center mb-[clamp(1.5rem,4svh,3rem)]">
           <SectionHeader
             eyebrow={t('title')}
             title={t('subtitle')}

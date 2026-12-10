@@ -257,16 +257,16 @@ export default function GallerySection() {
   return (
     <section
       id="gallery"
-      className="relative bg-dark min-h-[100dvh] flex flex-col justify-center [overflow-x:clip]
-                 py-[clamp(4rem,8dvh,7rem)]
-                 [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:py-[clamp(2rem,4dvh,3rem)]"
+      className="relative bg-dark min-h-[100svh] flex flex-col justify-center [overflow-x:clip]
+                 py-[clamp(4rem,8svh,7rem)]
+                 [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:py-[clamp(2rem,4svh,3rem)]"
     >
       <div className="max-w-6xl mx-auto px-6 w-full">
 
         {/* Header */}
-        <div className="flex flex-col items-center text-center mb-[clamp(3.5rem,7dvh,5rem)]
-                        [@media_(orientation:landscape)_and_(max-height:500px)]:mb-[clamp(2rem,4dvh,3rem)]
-                        [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:mb-[clamp(1.5rem,3dvh,2.5rem)]
+        <div className="flex flex-col items-center text-center mb-[clamp(3.5rem,7svh,5rem)]
+                        [@media_(orientation:landscape)_and_(max-height:500px)]:mb-[clamp(2rem,4svh,3rem)]
+                        [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:mb-[clamp(1.5rem,3svh,2.5rem)]
                         [@media_(orientation:landscape)_and_(max-height:380px)]:mb-2">
           <SectionHeader
             eyebrow={t('title')}

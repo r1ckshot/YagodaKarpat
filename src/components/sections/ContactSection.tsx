@@ -86,7 +86,7 @@ function StorkPhoto({ onOpen, sizes }: { onOpen: () => void; sizes: string }) {
           alt="Запрошуємо — Прикарпаття чекає на вас"
           width={640} height={480}
           placeholder="blur"
-          className="w-full h-auto lg:h-[clamp(16rem,36dvh,24rem)] object-cover transition-transform duration-700 ease-out
+          className="w-full h-auto lg:h-[clamp(16rem,36svh,24rem)] object-cover transition-transform duration-700 ease-out
                      group-hover:scale-[1.04]"
           sizes={sizes}
         />
@@ -108,13 +108,13 @@ export default function ContactSection() {
     <section
       ref={sectionRef}
       id="contact"
-      className="relative bg-cream overflow-hidden min-h-[100dvh] flex flex-col justify-center
-                 py-[clamp(4rem,8dvh,7rem)]"
+      className="relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center
+                 py-[clamp(4rem,8svh,7rem)]"
     >
       <div className="max-w-6xl mx-auto px-6">
 
         {/* ── Centered header ── */}
-        <div className="flex flex-col items-center text-center mb-[clamp(1.25rem,2.5dvh,2rem)]">
+        <div className="flex flex-col items-center text-center mb-[clamp(1.25rem,2.5svh,2rem)]">
           <SectionHeader
             eyebrow={t('title')}
             title={t('subtitle')}
@@ -125,7 +125,7 @@ export default function ContactSection() {
         </div>
 
         {/* ── Invite text — centered, About-style with щиро highlight ── */}
-        <SectionReveal delay={0.25} className="mb-[clamp(1.5rem,3dvh,2.5rem)]">
+        <SectionReveal delay={0.25} className="mb-[clamp(1.5rem,3svh,2.5rem)]">
           <p className="font-body text-[clamp(1.1875rem,0.95rem_+_1vw,1.5625rem)]
                         text-dark/70 leading-relaxed text-pretty text-center max-w-2xl mx-auto">
             <span aria-hidden="true"
@@ -190,7 +190,7 @@ export default function ContactSection() {
         </div>
 
         {/* ══ SMALL PHONE LANDSCAPE (sm–md, 640–767px): 2-col phones|social + location below ══ */}
-        <div className="hidden sm:flex md:hidden flex-col gap-[clamp(1.5rem,3dvh,2.5rem)]">
+        <div className="hidden sm:flex md:hidden flex-col gap-[clamp(1.5rem,3svh,2.5rem)]">
           {/* 2 columns: phones | social */}
           <SectionReveal delay={0.3}>
             <div className="grid grid-cols-[1fr_1px_1fr] gap-x-8 items-start max-w-lg mx-auto w-full">
@@ -228,7 +228,7 @@ export default function ContactSection() {
         </div>
 
         {/* ══ TABLET + LARGER PHONE LANDSCAPE (md–lg, 768–1023px): 3-col cascade ══ */}
-        <div className="hidden md:flex md:flex-col lg:hidden gap-[clamp(1.5rem,3dvh,2.5rem)]">
+        <div className="hidden md:flex md:flex-col lg:hidden gap-[clamp(1.5rem,3svh,2.5rem)]">
           {/* 3 columns: phones | social | location — descending cascade */}
           <SectionReveal delay={0.3}>
             <div className="grid grid-cols-[1fr_1px_1fr_1px_1fr] gap-x-8 items-start">

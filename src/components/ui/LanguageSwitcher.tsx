@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { coverScreen } from '@/lib/transitionBus';
+import { clearIntro } from '@/lib/splashState';
 
 const LOCALES = [
   { code: 'uk' as const, label: 'Українська' },
@@ -46,6 +47,7 @@ export default function LanguageSwitcher({ variant = 'dropdown' }: LanguageSwitc
     setOpen(false);
     const hash = window.location.hash;
     await coverScreen();                                                      // curtain sweeps in (~0.92s)
+    clearIntro();                                                             // new page mounts with a static hero
     router.replace(pathname + hash, { locale: newLocale, scroll: false });   // navigate while covered, preserve hash
     // reveal is triggered by LocaleTransition on the new page after it mounts
   };

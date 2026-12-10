@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
+import { entrance } from '@/lib/animations';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 
 const NAV_LINKS = [
@@ -34,12 +35,10 @@ export default function Navbar() {
   const isHidden = direction === 'down' && !isAtTop && !menuOpen;
 
   return (
-    <m.header
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.6, ease: 'easeOut', delay: 0.15 }}
-      style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-transform duration-200 ${
+    <header
+      // Fades in with the hero entrance (after the splash on a first visit)
+      style={{ paddingTop: 'env(safe-area-inset-top, 0px)', ...entrance(3.1, 0.1, 'yk-fade') }}
+      className={`yk-in fixed top-0 left-0 right-0 z-50 transition-transform duration-200 ${
         isHidden ? '-translate-y-full' : 'translate-y-0'
       }`}
     >
@@ -184,6 +183,6 @@ export default function Navbar() {
           </m.div>
         )}
       </AnimatePresence>
-    </m.header>
+    </header>
   );
 }

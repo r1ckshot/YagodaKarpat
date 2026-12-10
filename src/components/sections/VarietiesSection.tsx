@@ -34,7 +34,7 @@ function VarietyCard({ card }: { card: CardData }) {
     <div className="group rounded-2xl overflow-hidden border border-cream/[0.08] hover:border-cream/[0.18] transition-colors duration-300">
 
       {/* Image + overlays */}
-      <div className="relative aspect-[4/5] xl:aspect-auto xl:h-[clamp(22rem,48dvh,32rem)] overflow-hidden">
+      <div className="relative aspect-[4/5] xl:aspect-auto xl:h-[clamp(22rem,48svh,32rem)] overflow-hidden">
         <Image
           src={card.image}
           alt={card.name}
@@ -112,7 +112,7 @@ function MobileCarousel({ title, subtitle, cards }: { title: string; subtitle: s
   };
 
   return (
-    <div className="py-[clamp(4rem,8dvh,7rem)] [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:py-3">
+    <div className="py-[clamp(4rem,8svh,7rem)] [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:py-3">
       {/* Header */}
       <div className="flex flex-col items-center text-center mb-8 px-6">
         <SectionHeader
@@ -122,7 +122,7 @@ function MobileCarousel({ title, subtitle, cards }: { title: string; subtitle: s
           ornamentSrc="/images/ornaments/varieties-ornament.svg"
           accentColor="berry"
           titleColor="cream"
-          titleMarginClassName="mb-[clamp(1rem,2.5dvh,1.5rem)]"
+          titleMarginClassName="mb-[clamp(1rem,2.5svh,1.5rem)]"
         />
       </div>
 
@@ -215,7 +215,7 @@ export default function VarietiesSection() {
   return (
     <section
       id="varieties"
-      className="relative bg-dark min-h-[100dvh]"
+      className="relative bg-dark min-h-[100svh]"
     >
       {/* Mobile portrait: centered carousel with arrows + dots */}
       <div className="md:hidden [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:hidden">
@@ -223,11 +223,11 @@ export default function VarietiesSection() {
       </div>
 
       {/* Tablet + desktop + landscape phone: centred header + 3-column grid */}
-      <div className="hidden md:flex [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:flex flex-col justify-center min-h-[100dvh] py-[clamp(4rem,8dvh,7rem)]">
+      <div className="hidden md:flex [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:flex flex-col justify-center min-h-[100svh] py-[clamp(4rem,8svh,7rem)]">
         <div className="relative max-w-6xl mx-auto px-6 w-full">
 
           {/* Header */}
-          <div className="flex flex-col items-center text-center mb-[clamp(2.5rem,6dvh,4rem)]">
+          <div className="flex flex-col items-center text-center mb-[clamp(2.5rem,6svh,4rem)]">
             <SectionHeader
               eyebrow={t('title')}
               title={t('subtitle')}

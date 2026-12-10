@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 // Shared shell for the 404 and error screens — full hero logo stack + message +
 // action. One component so both pages stay visually identical. Layer sizes and
-// negative margins mirror the logo composition in HeroSection/IntroSplash.
+// negative margins mirror the logo composition in HeroLogo.
 export default function StatusScreen({
   badge,
   title,
@@ -17,11 +17,11 @@ export default function StatusScreen({
   action: React.ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-cream flex flex-col items-center justify-center px-6 py-[clamp(4rem,8dvh,6rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:py-8 text-center">
-      {/* Full logo — fluid width capped by vw and dvh so it never overflows short
+    <div className="min-h-svh bg-cream flex flex-col items-center justify-center px-6 py-[clamp(4rem,8svh,6rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:py-8 text-center">
+      {/* Full logo — fluid width capped by vw and svh so it never overflows short
           viewports; hidden entirely on landscape phones (same query as HeroSection)
           so the message and action fit without scrolling */}
-      <div className="w-[clamp(15rem,11rem_+_16vw,22rem)] max-w-[min(80vw,40dvh)] flex flex-col items-center [@media_(orientation:landscape)_and_(max-width:932px)]:hidden">
+      <div className="w-[clamp(15rem,11rem_+_16vw,22rem)] max-w-[min(80vw,40svh)] flex flex-col items-center [@media_(orientation:landscape)_and_(max-width:932px)]:hidden">
         <Image
           src="/images/logo/mountains.webp"
           alt="" aria-hidden="true" width={527} height={225}
@@ -53,7 +53,7 @@ export default function StatusScreen({
 
       {badge && (
         <p
-          className="mt-[clamp(1rem,2.5dvh,2rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:mt-0 font-heading leading-none text-[clamp(2.75rem,2rem_+_3vw,4.5rem)] text-forest"
+          className="mt-[clamp(1rem,2.5svh,2rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:mt-0 font-heading leading-none text-[clamp(2.75rem,2rem_+_3vw,4.5rem)] text-forest"
           aria-hidden="true"
         >
           {badge}
@@ -72,7 +72,7 @@ export default function StatusScreen({
           {textEn}
         </p>
       )}
-      <div className="mt-[clamp(1.75rem,4dvh,2.75rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:mt-5">{action}</div>
+      <div className="mt-[clamp(1.75rem,4svh,2.75rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:mt-5">{action}</div>
     </div>
   );
 }

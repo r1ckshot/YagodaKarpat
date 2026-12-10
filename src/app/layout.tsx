@@ -6,8 +6,8 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { routing } from '@/i18n/routing';
 import './globals.css';
 import PageTransition from '@/components/ui/PageTransition';
-import IntroSplash from '@/components/sections/IntroSplash';
 import ScrollToTop from '@/components/ui/ScrollToTop';
+import { introScript } from '@/lib/splashState';
 
 const playfair = Playfair_Display({
   subsets: ['latin', 'cyrillic'],
@@ -78,9 +78,9 @@ export default function RootLayout({
     <html lang={routing.defaultLocale} className={`${playfair.variable} ${nunito.variable}`} suppressHydrationWarning>
       <head>
         <meta name="google-site-verification" content="-ELpqbrTYaAYsKguG-qOGPVaoYj2jE_MO-Qd8Giu7K0" />
-        {/* Anti-flicker: hide splash before hydration if already shown in this tab */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem('yk_splash_shown')==='1')document.documentElement.classList.add('splash-done')}catch(e){}` }} />
-        {/* Preload logo layers used in IntroSplash — visible before React hydrates */}
+        {/* Picks the hero entrance (first visit / refresh) before first paint — see splashState.ts */}
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+        {/* Preload logo layers — the hero entrance starts from the static HTML, before hydration */}
         <link rel="preload" as="image" href="/images/logo/mountains.webp" fetchPriority="high" />
         <link rel="preload" as="image" href="/images/logo/blueberry.webp" />
         <link rel="preload" as="image" href="/images/logo/title.webp" />
@@ -128,8 +128,7 @@ export default function RootLayout({
           {/* reducedMotion="user" instantly resolves transform (x/y/scale/rotate) animations
               to their end state for users with prefers-reduced-motion — opacity fades still play. */}
           <MotionConfig reducedMotion="user">
-            {/* Both live in root layout — never remount on locale change */}
-            <IntroSplash />
+            {/* Lives in root layout — never remounts on locale change */}
             <PageTransition />
             <ScrollToTop />
             {children}

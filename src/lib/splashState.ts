@@ -1,33 +1,38 @@
-// Persists "splash already shown" in sessionStorage so locale switches
-// (which trigger a full page reload) don't replay the 5-second splash.
-// sessionStorage clears when the tab is closed, so the splash still plays
-// on the first visit in every new tab.
+// Entrance mode for the hero — decided once per document load, before first paint.
+//
+// `introScript` is inlined in <head> (app/layout.tsx) and puts one class on <html>:
+//   yk-intro  first load in this tab: cream splash, the hero logo assembles in place,
+//             then the cream dissolves and the hero text comes in
+//   yk-enter  any later full load in this tab (refresh): quick entrance, no splash
+//   (none)    reduced motion, blocked storage, or after a locale switch: static hero
+//
+// The animations themselves are plain CSS (globals.css: `.yk-in`, `.yk-cream`), so they
+// run straight from the static HTML, without waiting for JS to load and hydrate.
+// sessionStorage clears when the tab closes, so a new tab gets the splash again.
 
-const SPLASH_KEY = 'yk_splash_shown';
+const INTRO_KEY = 'yk_splash_shown';
+const INTRO_CLASSES = ['yk-intro', 'yk-enter'] as const;
 
-const hasWindow = typeof window !== 'undefined';
+export const introScript =
+  `try{var d=document.documentElement;` +
+  `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){` +
+  `if(sessionStorage.getItem('${INTRO_KEY}')==='1')d.classList.add('${INTRO_CLASSES[1]}');` +
+  `else{sessionStorage.setItem('${INTRO_KEY}','1');d.classList.add('${INTRO_CLASSES[0]}')}}` +
+  `}catch(e){}`;
 
-function splashAlreadyShown(): boolean {
-  if (!hasWindow) return false;
-  return sessionStorage.getItem(SPLASH_KEY) === '1';
+/**
+ * Inlined right after the hero HTML ([locale]/page.tsx): on the first visit, measures how
+ * far the hero logo sits from the screen centre and stores it as --yk-fly-y, so the CSS
+ * intro can start the logo at the centre and fly it into place. Runs before first paint;
+ * a hidden logo (phone landscape) has no height and is skipped.
+ */
+export const flyScript =
+  `(function(){try{if(!document.documentElement.classList.contains('${INTRO_CLASSES[0]}'))return;` +
+  `var l=document.querySelector('[data-yk-fly]');if(!l)return;var r=l.getBoundingClientRect();` +
+  `if(r.height)l.style.setProperty('--yk-fly-y',Math.round(innerHeight/2-(r.top+r.height/2))+'px')` +
+  `}catch(e){}})()`;
+
+/** Drops the entrance classes so a remounted hero (locale switch) renders static. */
+export function clearIntro() {
+  document.documentElement.classList.remove(...INTRO_CLASSES);
 }
-
-/** True only on the very first load of this browser tab. */
-export const isSplashPending = () => !splashAlreadyShown();
-
-/** Called by IntroSplash when it starts — marks splash as shown for this tab session. */
-export const consumeSplash = () => {
-  if (hasWindow) sessionStorage.setItem(SPLASH_KEY, '1');
-};
-
-// ── Splash timeline — single source of truth ──────────────────────────────
-// "Blueberry" text (the last element) finishes rising at 3.55 + 0.6 = 4.15s;
-// +0.15s breathing room before the exit fade begins.
-export const SPLASH_DURATION_MS = 4300;
-
-/** Opacity fade-out duration (seconds) when the splash exits. */
-export const SPLASH_EXIT_DURATION = 0.5;
-
-/** Total delay (seconds) for Hero/Navbar animations to wait on first page load —
- *  derived from splash duration + exit fade + a small breathing buffer. */
-export const SPLASH_DURATION_OFFSET = SPLASH_DURATION_MS / 1000 + SPLASH_EXIT_DURATION + 0.2;

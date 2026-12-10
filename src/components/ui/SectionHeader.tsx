@@ -43,14 +43,14 @@ export default function SectionHeader({
   ornamentLarge = false,
   reversedOrnaments = false,
   eyebrowRowClassName = '',
-  titleMarginClassName = 'mb-[clamp(1.25rem,3dvh,2rem)]',
+  titleMarginClassName = 'mb-[clamp(1.25rem,3svh,2rem)]',
   titleClassName = '',
   iconRowClassName = '',
 }: SectionHeaderProps) {
   return (
     <>
       <SectionReveal>
-        <div className={`flex items-center gap-4 mb-[clamp(0.75rem,2dvh,1.25rem)] ${eyebrowRowClassName}`}>
+        <div className={`flex items-center gap-4 mb-[clamp(0.75rem,2svh,1.25rem)] ${eyebrowRowClassName}`}>
           <EyebrowDivider
             src={ornamentSrc}
             large={ornamentLarge}

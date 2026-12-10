@@ -22,7 +22,7 @@ export default function AboutSection() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative bg-cream overflow-hidden min-h-[100dvh] flex flex-col justify-center py-[clamp(4rem,8dvh,7rem)]"
+      className="relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center py-[clamp(4rem,8svh,7rem)]"
     >
 
       {/* Decorative blueberry — bottom-right corner, partially cropped */}
@@ -47,11 +47,11 @@ export default function AboutSection() {
               icon={<PiFarmFill className="text-forest/55" size={24} />}
               ornamentSrc="/images/ornaments/about-ornament.svg"
               accentColor="forest"
-              iconRowClassName="mb-[clamp(1.75rem,4.5dvh,2.75rem)]"
+              iconRowClassName="mb-[clamp(1.75rem,4.5svh,2.75rem)]"
             />
 
             {/* Paragraph 1 */}
-            <SectionReveal delay={0.3} className="mb-[clamp(1rem,2.5dvh,1.75rem)]">
+            <SectionReveal delay={0.3} className="mb-[clamp(1rem,2.5svh,1.75rem)]">
               <p className="font-body text-[clamp(1.1875rem,0.95rem_+_1vw,1.5625rem)] text-dark/70 leading-relaxed text-pretty">
                 <span aria-hidden="true" className="font-heading text-[2em] text-blueberry/25 select-none" style={{ lineHeight: 0, display: 'inline-block', verticalAlign: '-0.15em' }}>&quot;</span>{' '}
                 {t('about.description1')}

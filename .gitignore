@@ -54,3 +54,8 @@ CLAUDE.md
 .claude/rules/
 .claude/devflow.json
 .claude/backup/
+
+# local working notes: never committed (the repo is public)
+/private/
+/STATE.md
+/ROADMAP.md

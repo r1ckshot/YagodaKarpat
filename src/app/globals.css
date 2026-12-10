@@ -19,11 +19,42 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Hide splash overlay before hydration on non-first visits (anti-flicker) */
-html.splash-done [data-splash] {
-  opacity: 0 !important;
-  pointer-events: none !important;
+/* ── Hero entrance ─────────────────────────────────────────────────────────
+   The inline script from src/lib/splashState.ts sets html.yk-intro (first visit in
+   the tab) or html.yk-enter (refresh) before first paint. Without either class
+   everything below is inert and the hero renders static. Per-element timing comes
+   from CSS variables set by entrance() in src/lib/animations.ts. */
+html.yk-intro .yk-in,
+html.yk-enter .yk-in {
+  animation-name: var(--yk-kf, yk-fade-up);
+  animation-duration: var(--yk-dur, 0.5s);
+  animation-timing-function: var(--yk-ease, cubic-bezier(0, 0, 0.2, 1));
+  animation-fill-mode: both;
 }
+html.yk-intro .yk-in { animation-delay: var(--yk-di, 0s); }
+html.yk-enter .yk-in { animation-delay: var(--yk-de, 0s); }
+
+/* Cream splash layer inside the hero: only on the first visit, dissolves while the
+   assembled logo flies from the screen centre into its hero slot. */
+.yk-cream { display: none; }
+html.yk-intro .yk-cream {
+  display: flex;
+  animation: yk-fade-out 0.7s cubic-bezier(0.4, 0, 0.2, 1) 2.5s both;
+}
+
+/* The centre offset comes from flyScript (splashState.ts), measured before first paint.
+   Without it the logo just settles from a slightly larger scale in place. */
+html.yk-intro .yk-fly {
+  animation: yk-fly 0.75s cubic-bezier(0.65, 0, 0.35, 1) 2.35s both;
+}
+
+@keyframes yk-fade     { from { opacity: 0; } }
+@keyframes yk-fade-up  { from { opacity: 0; transform: translateY(12px); } }
+@keyframes yk-pop      { from { opacity: 0; transform: scale(0.8); } }
+@keyframes yk-wave     { from { opacity: 0; transform: scaleX(0); } }
+@keyframes yk-draw     { from { stroke-dashoffset: 1; } }
+@keyframes yk-fade-out { to   { opacity: 0; visibility: hidden; } }
+@keyframes yk-fly      { from { transform: translateY(var(--yk-fly-y, 0px)) scale(1.1); } }
 
 body {
   font-family: var(--font-body);
