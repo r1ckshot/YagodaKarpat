@@ -39,7 +39,7 @@ html.yk-enter .yk-in { animation-delay: var(--yk-de, 0s); }
 .yk-cream { display: none; }
 html.yk-intro .yk-cream {
   display: flex;
-  animation: yk-fade-out 0.7s cubic-bezier(0.4, 0, 0.2, 1) 2.5s both;
+  animation: yk-fade-out 1.4s cubic-bezier(0.4, 0, 0.2, 1) 2.5s both;
 }
 
 /* The centre offset comes from flyScript (splashState.ts), measured before first paint.

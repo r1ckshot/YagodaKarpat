@@ -88,7 +88,7 @@ export default function RootLayout({
         <link rel="preload" as="image" href="/images/logo/bottom-title-v1.webp" />
         {/* Preload hero poster matching device orientation */}
         <link rel="preload" as="image" href="/images/hero-poster-portrait-v1.webp" media="(orientation: portrait)" fetchPriority="high" />
-        <link rel="preload" as="image" href="/images/hero-poster-landscape-v2.webp" media="(orientation: landscape)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/hero-poster-landscape-v3.webp" media="(orientation: landscape)" fetchPriority="high" />
         {/* JSON-LD — WebSite schema for Google site name in search results */}
         <script
           type="application/ld+json"

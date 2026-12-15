@@ -41,7 +41,7 @@ function useSeasonOpen(): boolean | null {
 
 // Entrance timeline, seconds: [first visit (after the cream splash), refresh].
 // The logo layers have their own timings in HeroLogo (assembled by ~2.25 s, flight
-// 2.35-3.1 s); the splash cream dissolves at 2.5-3.2 s (globals.css).
+// 2.35-3.1 s); the splash cream dissolves at 2.5-3.9 s (globals.css).
 const T = {
   tagline:   [3.0,  0.3 ],  // + per-word stagger below
   underline: [3.7,  0.9 ],
@@ -52,6 +52,12 @@ const T = {
 } as const;
 const WORD_STAGGER = [0.06, 0.04] as const;
 
+// First visit: seconds from first paint when the landscape video starts (cream dissolves 2.5-3.9 s).
+const INTRO_VIDEO_START = 2.4;
+
+// Matches the dark layer's duration-[1500ms] below.
+const FADE_SECONDS = 1.5;
+
 export default function HeroSection() {
   const t = useTranslations('hero');
   const words = t('tagline').split(' ');
@@ -60,8 +66,27 @@ export default function HeroSection() {
   const landscapeVideoRef  = useRef<HTMLVideoElement>(null);
   const portraitPosterRef  = useRef<HTMLImageElement>(null);
   const landscapePosterRef = useRef<HTMLImageElement>(null);
+  const fadeRef            = useRef<HTMLDivElement>(null);
   const isLandscapeViewport = useIsLandscapeViewport();
   const seasonOpen = useSeasonOpen();
+
+  // The landscape video plays once. The dark layer fades in over its last FADE_SECONDS
+  // (fully dark at the last frame), then the video restarts from 0 and the layer fades out.
+  const fadeOutAtEnd = () => {
+    const video = landscapeVideoRef.current;
+    const fade = fadeRef.current;
+    if (!video || !fade || !video.duration) return;
+    if (video.duration - video.currentTime <= FADE_SECONDS) fade.style.opacity = '1';
+  };
+
+  const restartWithFade = () => {
+    const video = landscapeVideoRef.current;
+    if (video) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    }
+    if (fadeRef.current) fadeRef.current.style.opacity = '0';
+  };
 
   // Runs when the active video (un)mounts — restore posters hidden by a previous
   // video (crossing the md boundary swaps videos), then nudge playback in case
@@ -71,7 +96,16 @@ export default function HeroSection() {
     if (portraitPosterRef.current)  portraitPosterRef.current.style.opacity  = '1';
     if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '1';
     portraitVideoRef.current?.play().catch(() => {});
-    landscapeVideoRef.current?.play().catch(() => {});
+
+    // Landscape video has no autoPlay: on the first visit it starts as the cream splash begins
+    // to dissolve, so the opening shot is seen from its first frame (poster) instead of
+    // already running behind the cream.
+    const video = landscapeVideoRef.current;
+    if (!video) return;
+    const intro = document.documentElement.classList.contains('yk-intro');
+    const delay = intro ? Math.max(0, INTRO_VIDEO_START * 1000 - performance.now()) : 0;
+    const timer = setTimeout(() => { video.play().catch(() => {}); }, delay);
+    return () => clearTimeout(timer);
   }, [isLandscapeViewport]);
 
   return (
@@ -103,14 +137,22 @@ export default function HeroSection() {
           <video
             ref={landscapeVideoRef}
             className="absolute inset-0 w-full h-full object-cover"
-            autoPlay muted loop playsInline aria-hidden="true"
+            muted playsInline preload="auto" aria-hidden="true"
             onPlaying={() => { if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '0'; }}
+            onTimeUpdate={fadeOutAtEnd}
+            onEnded={restartWithFade}
           >
-            <source src="/videos/hero-landscape-v2.mp4" />
+            <source src="/videos/hero-landscape-v3.mp4" />
           </video>
         )}
-        <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v2.webp" alt=""
+        <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v3.webp" alt=""
           className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        {/* Soft blueberry glow behind the text block so it stays readable over bright shots */}
+        <div aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_40%_32%_at_50%_64%,color-mix(in_srgb,var(--color-blueberry)_40%,transparent),transparent)]" />
+        {/* Lights-off between loops: fades in when the video ends, out after the restart */}
+        <div ref={fadeRef} aria-hidden="true"
+          className="absolute inset-0 bg-dark opacity-0 pointer-events-none transition-opacity duration-[1500ms] ease-in-out" />
       </div>
 
       {/* Gradient overlay — shared */}
