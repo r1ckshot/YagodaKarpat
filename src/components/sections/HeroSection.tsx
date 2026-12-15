@@ -35,6 +35,25 @@ function useIsLandscapeViewport(): boolean | null {
   );
 }
 
+// Touch devices (phone in landscape, tablets) and small windows get the 720p file
+// (8.9 MB instead of 21.8 MB): the 1080p one stalled on a phone in landscape.
+const LIGHT_VIDEO_QUERY = '(pointer: coarse), (max-width: 1279.98px)';
+
+function subscribeToLightVideo(callback: () => void) {
+  const mq = window.matchMedia(LIGHT_VIDEO_QUERY);
+  mq.addEventListener('change', callback);
+  return () => mq.removeEventListener('change', callback);
+}
+
+function useLandscapeVideoSrc(): string {
+  const light = useSyncExternalStore(
+    subscribeToLightVideo,
+    () => window.matchMedia(LIGHT_VIDEO_QUERY).matches,
+    () => false,
+  );
+  return light ? '/videos/hero-landscape-720p-v1.mp4' : '/videos/hero-landscape-v3.mp4';
+}
+
 const emptySubscribe = () => () => {};
 
 function subscribeToLoad(callback: () => void) {
@@ -86,6 +105,7 @@ export default function HeroSection() {
   const isLandscapeViewport = useIsLandscapeViewport();
   const pageLoaded = usePageLoaded();
   const showPortraitVideo = isLandscapeViewport === false && pageLoaded;
+  const landscapeVideoSrc = useLandscapeVideoSrc();
   const seasonOpen = useSeasonOpen();
 
   // The landscape video plays once. The dark layer fades in over its last FADE_SECONDS
@@ -124,7 +144,7 @@ export default function HeroSection() {
     const delay = intro ? Math.max(0, INTRO_VIDEO_START * 1000 - performance.now()) : 0;
     const timer = setTimeout(() => { video.play().catch(() => {}); }, delay);
     return () => clearTimeout(timer);
-  }, [isLandscapeViewport, showPortraitVideo]);
+  }, [isLandscapeViewport, showPortraitVideo, landscapeVideoSrc]);
 
   return (
     // Two heights on purpose: the background fills the LARGE viewport (lvh, browser bars
@@ -156,6 +176,7 @@ export default function HeroSection() {
       <div className="absolute inset-0 hidden md:block">
         {isLandscapeViewport === true && (
           <video
+            key={landscapeVideoSrc}
             ref={landscapeVideoRef}
             className="absolute inset-0 w-full h-full object-cover"
             muted playsInline preload="auto" aria-hidden="true"
@@ -163,7 +184,7 @@ export default function HeroSection() {
             onTimeUpdate={fadeOutAtEnd}
             onEnded={restartWithFade}
           >
-            <source src="/videos/hero-landscape-v3.mp4" />
+            <source src={landscapeVideoSrc} />
           </video>
         )}
         <picture>
