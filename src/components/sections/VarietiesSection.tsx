@@ -182,19 +182,22 @@ function MobileCarousel({ title, subtitle, cards }: { title: string; subtitle: s
       </SectionReveal>
 
       {/* Dots */}
-      <div className="flex justify-center gap-2 mt-6">
+      {/* Padding gives each dot a 24px-tall tap target; the visible dot stays 6px */}
+      <div className="flex justify-center mt-[15px]">
         {cards.map((_, i) => (
           <button
             key={i}
             onClick={() => goTo(i)}
             aria-label={`Сорт ${i + 1}`}
-            className={[
-              'rounded-full transition-all duration-300',
+            className="group p-[9px]"
+          >
+            <span className={[
+              'block rounded-full transition-all duration-300',
               i === active
                 ? 'w-5 h-[6px] bg-cream/70'
-                : 'w-[6px] h-[6px] bg-cream/25 hover:bg-cream/40',
-            ].join(' ')}
-          />
+                : 'w-[6px] h-[6px] bg-cream/25 group-hover:bg-cream/40',
+            ].join(' ')} />
+          </button>
         ))}
       </div>
     </div>

@@ -74,8 +74,8 @@ export default function HeroLogo({ className = '', overVideo = false, fly = fals
             style={{ background: GLOW_BG, ...entrance(1.7, 0.44, 'yk-fade') }} />
         )}
         <img
-          src="/images/logo/bottom-title-v1.webp"
-          alt="" aria-hidden="true" width={937} height={366}
+          src="/images/logo/bottom-title-v2.webp"
+          alt="" aria-hidden="true" width={440} height={172}
           className="yk-in relative w-[35%] h-auto"
           style={entrance(1.7, 0.44)}
         />

@@ -5,6 +5,7 @@ export const dynamic = 'force-static';
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: '*', allow: '/' },
-    sitemap: 'https://ягодакарпат.укр/sitemap.xml',
+    // ягодакарпат.укр in punycode (same host form as canonical links and the sitemap)
+    sitemap: 'https://xn--80aaajf1bzamiw7k.xn--j1amh/sitemap.xml',
   };
 }

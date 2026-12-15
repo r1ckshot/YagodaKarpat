@@ -85,10 +85,10 @@ export default function RootLayout({
         <link rel="preload" as="image" href="/images/logo/blueberry-v1.webp" />
         <link rel="preload" as="image" href="/images/logo/title-v1.webp" />
         <link rel="preload" as="image" href="/images/logo/bottom-wave-v1.webp" />
-        <link rel="preload" as="image" href="/images/logo/bottom-title-v1.webp" />
-        {/* Preload hero poster matching device orientation */}
-        <link rel="preload" as="image" href="/images/hero-poster-portrait-v1.webp" media="(orientation: portrait)" fetchPriority="high" />
-        <link rel="preload" as="image" href="/images/hero-poster-landscape-v3.webp" media="(orientation: landscape)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/logo/bottom-title-v2.webp" />
+        {/* Preload the hero poster that is shown: same md breakpoint as HeroSection */}
+        <link rel="preload" as="image" href="/images/hero-poster-portrait-v1.webp" media="(max-width: 767.98px)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/hero-poster-landscape-v3.webp" media="(min-width: 768px)" fetchPriority="high" />
         {/* JSON-LD — WebSite schema for Google site name in search results */}
         <script
           type="application/ld+json"

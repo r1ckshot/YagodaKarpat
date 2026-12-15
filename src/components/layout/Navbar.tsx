@@ -136,8 +136,8 @@ export default function Navbar() {
               <div className="flex flex-col">
                 {/* Language — left cell only, right stays empty (no underline on right) */}
                 <div className="grid grid-cols-2 gap-x-4">
-                  <div className="border-b border-white/10 py-2.5">
-                    <LanguageSwitcher variant="inline" />
+                  <div className="border-b border-white/10 py-2">
+                    <LanguageSwitcher variant="full" />
                   </div>
                   <div />
                 </div>
@@ -161,27 +161,28 @@ export default function Navbar() {
 
             {/* Regular layout — portrait and tall landscape */}
             <nav className="[@media_(orientation:landscape)_and_(max-height:380px)]:hidden flex flex-col px-6 py-3">
+              {/* Language first: easy to find, one tap */}
+              <m.div
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.2 }}
+                className="pt-1.5 pb-2.5"
+              >
+                <LanguageSwitcher variant="full" />
+              </m.div>
               {NAV_LINKS.map(({ key, href }, i) => (
                 <m.a
                   key={key}
                   href={href}
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05, duration: 0.2 }}
+                  transition={{ delay: (i + 1) * 0.05, duration: 0.2 }}
                   className="text-white/70 hover:text-white text-base font-body transition-colors duration-200 py-3 border-b border-white/5"
                   onClick={() => setMenuOpen(false)}
                 >
                   {t(key)}
                 </m.a>
               ))}
-              <m.div
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: NAV_LINKS.length * 0.05, duration: 0.2 }}
-                className="pt-3 pb-1"
-              >
-                <LanguageSwitcher variant="inline" />
-              </m.div>
             </nav>
           </m.div>
         )}

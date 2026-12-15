@@ -204,11 +204,11 @@ function MobileGallery({
       <div className="flex flex-col items-center gap-3">
         {/* Current number large, total smaller — like "01 / 05" in editorial design */}
         <div className="flex items-baseline gap-1.5">
-          <span className="font-heading text-3xl leading-none text-cream/60">
+          <span className="font-heading text-3xl leading-none text-cream/70">
             {String(active + 1).padStart(2, '0')}
           </span>
-          <span className="font-body text-base text-cream/30">/</span>
-          <span className="font-heading text-xl leading-none text-cream/30">
+          <span className="font-body text-base text-cream/50">/</span>
+          <span className="font-heading text-xl leading-none text-cream/50">
             {String(PHOTOS.length).padStart(2, '0')}
           </span>
         </div>

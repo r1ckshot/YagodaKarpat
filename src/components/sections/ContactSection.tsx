@@ -43,11 +43,11 @@ function ContactItem({
       {...props}
       className={`flex items-center gap-3 ${href ? 'group' : ''}`}
     >
-      <div className={`${iconSizes[size]} rounded-full bg-forest/10 flex items-center justify-center shrink-0
+      <div aria-hidden="true" className={`${iconSizes[size]} rounded-full bg-forest/10 flex items-center justify-center shrink-0
                        ${href ? 'group-hover:bg-forest/20 transition-colors duration-200' : ''}`}>
         {icon}
       </div>
-      <span className={`font-body text-[clamp(1rem,0.875rem_+_0.65vw,1.25rem)] ${href ? 'text-dark/80 group-hover:text-forest underline decoration-transparent group-hover:decoration-forest/40 underline-offset-2 transition-all duration-200' : 'text-dark/60'}`}>
+      <span className={`font-body whitespace-nowrap text-[clamp(1rem,0.875rem_+_0.65vw,1.25rem)] ${href ? 'text-dark/80 group-hover:text-forest underline decoration-transparent group-hover:decoration-forest/40 underline-offset-2 transition-all duration-200' : 'text-dark/60'}`}>
         {label}
       </span>
     </Tag>
@@ -59,7 +59,7 @@ function LocationItem({ line1, line2, size = 'md', oneLine = false }: { line1: s
   const iconSizes = { sm: 'w-8 h-8', md: 'w-9 h-9', lg: 'w-10 h-10' };
   return (
     <div className="flex items-center gap-3">
-      <div className={`${iconSizes[size]} rounded-full bg-forest/10 flex items-center justify-center shrink-0`}>
+      <div aria-hidden="true" className={`${iconSizes[size]} rounded-full bg-forest/10 flex items-center justify-center shrink-0`}>
         <MapPin size={size === 'lg' ? 17 : size === 'sm' ? 13 : 15} className="text-forest" />
       </div>
       <span className="font-body text-[clamp(1rem,0.875rem_+_0.65vw,1.25rem)] text-dark/80 leading-snug">

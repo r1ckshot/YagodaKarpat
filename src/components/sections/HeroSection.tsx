@@ -14,6 +14,11 @@ const ACCENT_WORDS = new Set(['лохина', 'blueberries']);
 // still downloads in full, so keeping both in the DOM costs ~15 MB extra.
 // Matches the md: breakpoint that shows/hides the wrapper divs below.
 const LANDSCAPE_QUERY = '(min-width: 768px)';
+const PORTRAIT_QUERY = '(max-width: 767.98px)';
+
+// A CSS-hidden <img> still downloads too: each poster sits in a <picture> whose
+// source swaps it for this 1x1 GIF where its wrapper is hidden.
+const BLANK_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 function subscribeToViewport(callback: () => void) {
   const mq = window.matchMedia(LANDSCAPE_QUERY);
@@ -31,6 +36,17 @@ function useIsLandscapeViewport(): boolean | null {
 }
 
 const emptySubscribe = () => () => {};
+
+function subscribeToLoad(callback: () => void) {
+  window.addEventListener('load', callback);
+  return () => window.removeEventListener('load', callback);
+}
+
+// The phone video (several MB) waits for the window load event so it does not compete
+// with the page's own scripts and images on a slow connection; the poster covers the gap.
+function usePageLoaded(): boolean {
+  return useSyncExternalStore(subscribeToLoad, () => document.readyState === 'complete', () => false);
+}
 
 // Season status must be computed at view time, not baked into prerendered HTML —
 // a statically generated page would otherwise show a stale badge after a month
@@ -68,6 +84,8 @@ export default function HeroSection() {
   const landscapePosterRef = useRef<HTMLImageElement>(null);
   const fadeRef            = useRef<HTMLDivElement>(null);
   const isLandscapeViewport = useIsLandscapeViewport();
+  const pageLoaded = usePageLoaded();
+  const showPortraitVideo = isLandscapeViewport === false && pageLoaded;
   const seasonOpen = useSeasonOpen();
 
   // The landscape video plays once. The dark layer fades in over its last FADE_SECONDS
@@ -106,7 +124,7 @@ export default function HeroSection() {
     const delay = intro ? Math.max(0, INTRO_VIDEO_START * 1000 - performance.now()) : 0;
     const timer = setTimeout(() => { video.play().catch(() => {}); }, delay);
     return () => clearTimeout(timer);
-  }, [isLandscapeViewport]);
+  }, [isLandscapeViewport, showPortraitVideo]);
 
   return (
     // Two heights on purpose: the background fills the LARGE viewport (lvh, browser bars
@@ -117,7 +135,7 @@ export default function HeroSection() {
 
       {/* Portrait video — mobile only */}
       <div className="absolute inset-0 block md:hidden">
-        {isLandscapeViewport === false && (
+        {showPortraitVideo && (
           <video
             ref={portraitVideoRef}
             className="absolute inset-0 w-full h-full object-cover"
@@ -127,8 +145,11 @@ export default function HeroSection() {
             <source src="/videos/hero-portrait-v1.mp4" />
           </video>
         )}
-        <img ref={portraitPosterRef} src="/images/hero-poster-portrait-v1.webp" alt="" aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        <picture>
+          <source media={LANDSCAPE_QUERY} srcSet={BLANK_IMAGE} />
+          <img ref={portraitPosterRef} src="/images/hero-poster-portrait-v1.webp" alt="" aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        </picture>
       </div>
 
       {/* Landscape video — tablet and desktop */}
@@ -145,8 +166,11 @@ export default function HeroSection() {
             <source src="/videos/hero-landscape-v3.mp4" />
           </video>
         )}
-        <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v3.webp" alt=""
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        <picture>
+          <source media={PORTRAIT_QUERY} srcSet={BLANK_IMAGE} />
+          <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v3.webp" alt=""
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        </picture>
         {/* Soft blueberry glow behind the text block so it stays readable over bright shots */}
         <div aria-hidden="true"
           className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_40%_32%_at_50%_64%,color-mix(in_srgb,var(--color-blueberry)_40%,transparent),transparent)]" />
@@ -253,10 +277,10 @@ export default function HeroSection() {
 
         {/* CTA */}
         <div className="yk-in relative" style={entrance(T.cta[0], T.cta[1])}>
-          <span className="absolute inset-0 rounded-full bg-forest animate-cta-pulse motion-reduce:hidden" />
+          <span className="absolute inset-0 rounded-full bg-forest-deep animate-cta-pulse motion-reduce:hidden" />
           <a
             href="#about"
-            className="relative inline-flex items-center gap-2 px-8 py-3.5 bg-forest text-cream font-body font-semibold rounded-full hover:bg-forest/80 transition-colors duration-200"
+            className="relative inline-flex items-center gap-2 px-8 py-3.5 bg-forest-deep text-cream font-body font-semibold rounded-full hover:bg-forest/80 transition-colors duration-200"
           >
             {t('cta')}
           </a>

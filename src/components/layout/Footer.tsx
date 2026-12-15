@@ -6,10 +6,10 @@ function Logo() {
   return (
     <div className="flex items-center gap-3.5 shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/logo/blueberry-v1.webp" alt="" aria-hidden="true" className="h-9 w-auto [@media_(max-width:400px)_and_(orientation:portrait)]:hidden"
+      <img src="/images/logo/blueberry-v1.webp" alt="" aria-hidden="true" width={256} height={196} loading="lazy" className="h-9 w-auto [@media_(max-width:400px)_and_(orientation:portrait)]:hidden"
         style={{ filter: 'drop-shadow(0 0 14px color-mix(in srgb, var(--color-blueberry) 75%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, var(--color-blueberry) 40%, transparent))' }} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/logo/title-v1.webp" alt="Ягода Карпат" className="h-7 w-auto opacity-60 [@media_(max-width:400px)_and_(orientation:portrait)]:h-6" />
+      <img src="/images/logo/title-v1.webp" alt="Ягода Карпат" width={757} height={107} loading="lazy" className="h-7 w-auto opacity-60 [@media_(max-width:400px)_and_(orientation:portrait)]:h-6" />
     </div>
   );
 }
@@ -36,7 +36,7 @@ function CenterText({ translate, subtitle }: { translate?: boolean; subtitle?: b
       {subtitle && (
         <>
           <div className="w-px h-4 bg-white/15 shrink-0" />
-          <p className="font-body text-base italic text-cream/35 whitespace-nowrap">
+          <p className="font-body text-base italic text-cream/50 whitespace-nowrap">
             {t('subtitle')}
           </p>
         </>

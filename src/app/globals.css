@@ -3,6 +3,7 @@
 @theme {
   /* Brand colors — extracted from logo */
   --color-forest:     #008549;  /* mountains, "Карпат" text */
+  --color-forest-deep: #007d44; /* buttons with cream text: 4.8:1 contrast (forest gives 4.3) */
   --color-leaf:       #608C2B;  /* leaf on blueberry illustration */
   --color-blueberry:  #3A598C;  /* berry color */
   --color-berry:      #CC2E1F;  /* "Ягода" text */
