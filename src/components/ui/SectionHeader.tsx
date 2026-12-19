@@ -1,14 +1,8 @@
-// Shared eyebrow + title + icon-rule header used at the top of every section.
-// Each section's own outer wrapper (spacing, max-width) stays in the section file —
-// this only covers the three SectionReveal rows that were identical everywhere.
+// Shared section heading: small uppercase eyebrow, serif title, short thin rule.
+// Alignment is inherited from the parent wrapper (items-center or items-start).
+// Ornament-related props are kept optional so existing callers still compile; they are ignored.
 
 import SectionReveal from '@/components/ui/SectionReveal';
-import { EyebrowDivider, IconRule } from '@/components/ui/SectionOrnaments';
-
-const ACCENT_TEXT = {
-  forest: 'text-forest',
-  berry:  'text-berry/80',
-} as const;
 
 const TITLE_TEXT = {
   cream: 'text-cream',
@@ -18,17 +12,16 @@ const TITLE_TEXT = {
 interface SectionHeaderProps {
   eyebrow: string;
   title: string;
-  icon: React.ReactNode;
-  ornamentSrc: string;
-  accentColor: 'forest' | 'berry';
+  icon?: React.ReactNode;
+  ornamentSrc?: string;
+  accentColor?: 'forest' | 'berry';
   titleColor?: 'cream' | 'dark';
   ornamentLarge?: boolean;
-  /** Gallery mirrors the ornament flip/position order vs. every other section. */
   reversedOrnaments?: boolean;
   eyebrowRowClassName?: string;
-  /** Replaces the default title margin-bottom (Varieties' mobile carousel uses a tighter value). */
+  /** Replaces the default title margin-bottom. */
   titleMarginClassName?: string;
-  /** Appended alongside the title margin — for responsive-variant overrides (e.g. Gallery). */
+  /** Appended alongside the title margin. */
   titleClassName?: string;
   iconRowClassName?: string;
 }
@@ -36,12 +29,7 @@ interface SectionHeaderProps {
 export default function SectionHeader({
   eyebrow,
   title,
-  icon,
-  ornamentSrc,
-  accentColor,
   titleColor = 'dark',
-  ornamentLarge = false,
-  reversedOrnaments = false,
   eyebrowRowClassName = '',
   titleMarginClassName = 'mb-[clamp(1.25rem,3svh,2rem)]',
   titleClassName = '',
@@ -50,35 +38,17 @@ export default function SectionHeader({
   return (
     <>
       <SectionReveal>
-        <div className={`flex items-center gap-4 mb-[clamp(0.75rem,2svh,1.25rem)] ${eyebrowRowClassName}`}>
-          <EyebrowDivider
-            src={ornamentSrc}
-            large={ornamentLarge}
-            flip={reversedOrnaments}
-            objectPosition={reversedOrnaments ? 'left' : undefined}
-          />
-          <span className={`font-body text-base uppercase tracking-[0.28em] pl-[0.28em] ${ACCENT_TEXT[accentColor]} font-semibold`}>
-            {eyebrow}
-          </span>
-          <EyebrowDivider
-            src={ornamentSrc}
-            large={ornamentLarge}
-            flip={!reversedOrnaments}
-            objectPosition={reversedOrnaments ? 'left' : undefined}
-          />
-        </div>
+        <p className={`font-body text-sm sm:text-base uppercase tracking-[0.3em] font-semibold text-blueberry mb-[clamp(0.75rem,2svh,1.25rem)] ${eyebrowRowClassName}`}>
+          {eyebrow}
+        </p>
       </SectionReveal>
       <SectionReveal delay={0.1}>
-        <h2 className={`font-heading text-[clamp(2rem,1.4rem_+_2.25vw,3.25rem)] ${TITLE_TEXT[titleColor]} leading-tight ${titleMarginClassName} ${titleClassName}`}>
+        <h2 className={`font-heading font-normal text-[clamp(2.125rem,1.5rem_+_2.5vw,3.5rem)] ${TITLE_TEXT[titleColor]} leading-[1.15] text-balance ${titleMarginClassName} ${titleClassName}`}>
           {title}
         </h2>
       </SectionReveal>
       <SectionReveal delay={0.2}>
-        <div className={`flex items-center gap-4 ${iconRowClassName}`}>
-          <IconRule color={accentColor} />
-          {icon}
-          <IconRule color={accentColor} />
-        </div>
+        <div aria-hidden="true" className={`h-px w-14 bg-blueberry/40 ${iconRowClassName}`} />
       </SectionReveal>
     </>
   );

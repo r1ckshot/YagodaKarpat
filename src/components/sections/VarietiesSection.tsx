@@ -1,11 +1,8 @@
 'use client';
 
-import { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import Image, { type StaticImageData } from 'next/image';
-import { GiBerriesBowl } from 'react-icons/gi';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionReveal from '@/components/ui/SectionReveal';
 import SectionHeader from '@/components/ui/SectionHeader';
 
@@ -19,7 +16,7 @@ const VARIETIES = [
   { key: 'elliott',  image: elliottImg  },
 ] as const;
 
-const CARD_DELAYS = [0.3, 0.45, 0.6] as const;
+const CARD_DELAYS = [0.3, 0.4, 0.5] as const;
 
 interface CardData {
   key: string;
@@ -29,178 +26,33 @@ interface CardData {
   description: string;
 }
 
+// Open card: photo, then text on cream. No box, no shadow, no overlay.
 function VarietyCard({ card }: { card: CardData }) {
   return (
-    <div className="group rounded-2xl overflow-hidden border border-cream/[0.08] hover:border-cream/[0.18] transition-colors duration-300">
-
-      {/* Image + overlays */}
-      <div className="relative aspect-[4/5] xl:aspect-auto xl:h-[clamp(22rem,48svh,32rem)] overflow-hidden">
+    <article className="flex flex-col">
+      <div className="relative aspect-[4/3] md:aspect-[4/5] overflow-hidden rounded-sm">
         <Image
           src={card.image}
           alt={card.name}
           fill
           placeholder="blur"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          sizes="(max-width: 768px) 82vw, 33vw"
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, 33vw"
         />
-
-        {/* Season badge */}
-        <div className="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-dark/65 backdrop-blur-sm border border-cream/20">
-          <span className="font-body text-sm font-semibold text-cream tracking-wide">
-            {card.period}
-          </span>
-        </div>
-
-        {/* Desktop only (≥1024px): bottom gradient + always-visible name */}
-        <div className="hidden xl:block absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-dark/80 to-transparent pointer-events-none" />
-        <div className="hidden xl:block absolute bottom-0 inset-x-0 px-5 pb-4 pointer-events-none">
-          <h3 className="font-heading text-[clamp(1.625rem,1.25rem_+_1.75vw,2rem)] text-cream leading-tight">
-            {card.name}
-          </h3>
-        </div>
-
-        {/* Desktop only (≥1024px): hover description panel — slides up from bottom */}
-        <div className="hidden xl:block absolute inset-x-0 bottom-0 bg-dark/85 backdrop-blur-sm px-5 pt-4 pb-5 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
-          <h3 className="font-heading text-[clamp(1.625rem,1.25rem_+_1.75vw,2rem)] text-cream leading-tight mb-3">
-            {card.name}
-          </h3>
-          <p className="font-body text-[clamp(1.0625rem,0.9375rem_+_0.625vw,1.1875rem)] text-cream/80 leading-relaxed text-pretty">
-            {card.description}
-          </p>
-        </div>
       </div>
 
-      {/* Mobile + tablet (<1024px): text below image */}
-      <div className="xl:hidden bg-white/[0.04] px-5 py-5 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:px-3 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:py-2">
-        <h3 className="font-heading text-[clamp(1.625rem,1.25rem_+_1.75vw,2rem)] text-cream leading-tight mb-3 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:mb-1 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:text-lg">
+      <div className="pt-6 mt-6 border-t border-blueberry/20">
+        <p className="font-body text-sm sm:text-base uppercase tracking-[0.25em] font-semibold text-blueberry mb-2">
+          {card.period}
+        </p>
+        <h3 className="font-heading font-normal text-3xl lg:text-4xl text-dark leading-tight mb-3">
           {card.name}
         </h3>
-        <p className="font-body text-[clamp(1.125rem,1rem_+_0.75vw,1.375rem)] text-cream/55 leading-relaxed text-pretty [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:text-xs [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:leading-snug">
+        <p className="font-body text-lg lg:text-xl text-dark/85 leading-relaxed text-pretty">
           {card.description}
         </p>
       </div>
-
-    </div>
-  );
-}
-
-// Mobile carousel — centered snap with arrows and dots
-function MobileCarousel({ title, subtitle, cards }: { title: string; subtitle: string; cards: CardData[] }) {
-  const [active, setActive] = useState(0);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const goTo = (idx: number) => {
-    if (idx < 0 || idx >= cards.length) return;
-    const el = scrollRef.current?.children[idx] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    setActive(idx);
-  };
-
-  // Detect active card by finding which card center is closest to the scroll viewport center
-  const handleScroll = () => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const center = container.scrollLeft + container.clientWidth / 2;
-    let closest = 0;
-    let minDist = Infinity;
-    Array.from(container.children).forEach((child, i) => {
-      const el = child as HTMLElement;
-      const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
-      if (dist < minDist) { minDist = dist; closest = i; }
-    });
-    setActive(closest);
-  };
-
-  return (
-    <div className="py-[clamp(4rem,8svh,7rem)] [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:py-3">
-      {/* Header */}
-      <div className="flex flex-col items-center text-center mb-8 px-6">
-        <SectionHeader
-          eyebrow={title}
-          title={subtitle}
-          icon={<GiBerriesBowl className="text-berry/65" size={24} />}
-          ornamentSrc="/images/ornaments/varieties-ornament.svg"
-          accentColor="berry"
-          titleColor="cream"
-          titleMarginClassName="mb-[clamp(1rem,2.5svh,1.5rem)]"
-        />
-      </div>
-
-      {/* Carousel */}
-      <SectionReveal delay={0.3}>
-        <div className="relative">
-          {/* Scroll track — cards centered via snap-center + first/last margins */}
-          <div
-            ref={scrollRef}
-            onScroll={handleScroll}
-            className="flex overflow-x-auto snap-x snap-mandatory gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {cards.map((card, i) => (
-              <div
-                key={card.key}
-                className={[
-                  'snap-center flex-none w-[78vw]',
-                  i === 0 ? 'ml-[11vw]' : '',
-                  i === cards.length - 1 ? 'mr-[11vw]' : '',
-                ].join(' ')}
-              >
-                <VarietyCard card={card} />
-              </div>
-            ))}
-          </div>
-
-          {/* Left arrow — hidden on first card */}
-          <button
-            onClick={() => goTo(active - 1)}
-            aria-label="Попередній сорт"
-            className={[
-              'absolute left-2 top-[33%] -translate-y-1/2 z-10',
-              'w-11 h-11 rounded-full bg-dark/80 backdrop-blur-sm border border-cream/25',
-              'flex items-center justify-center text-cream/85 hover:text-cream hover:bg-dark/95',
-              'transition-all duration-200',
-              active === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100',
-            ].join(' ')}
-          >
-            <ChevronLeft size={22} />
-          </button>
-
-          {/* Right arrow — hidden on last card */}
-          <button
-            onClick={() => goTo(active + 1)}
-            aria-label="Наступний сорт"
-            className={[
-              'absolute right-2 top-[33%] -translate-y-1/2 z-10',
-              'w-11 h-11 rounded-full bg-dark/80 backdrop-blur-sm border border-cream/25',
-              'flex items-center justify-center text-cream/85 hover:text-cream hover:bg-dark/95',
-              'transition-all duration-200',
-              active === cards.length - 1 ? 'opacity-0 pointer-events-none' : 'opacity-100',
-            ].join(' ')}
-          >
-            <ChevronRight size={22} />
-          </button>
-        </div>
-      </SectionReveal>
-
-      {/* Dots */}
-      {/* Padding gives each dot a 24px-tall tap target; the visible dot stays 6px */}
-      <div className="flex justify-center mt-[15px]">
-        {cards.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
-            aria-label={`Сорт ${i + 1}`}
-            className="group p-[9px]"
-          >
-            <span className={[
-              'block rounded-full transition-all duration-300',
-              i === active
-                ? 'w-5 h-[6px] bg-cream/70'
-                : 'w-[6px] h-[6px] bg-cream/25 group-hover:bg-cream/40',
-            ].join(' ')} />
-          </button>
-        ))}
-      </div>
-    </div>
+    </article>
   );
 }
 
@@ -216,41 +68,21 @@ export default function VarietiesSection() {
   }));
 
   return (
-    <section
-      id="varieties"
-      className="relative bg-dark min-h-[100svh]"
-    >
-      {/* Mobile portrait: centered carousel with arrows + dots */}
-      <div className="md:hidden [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:hidden">
-        <MobileCarousel title={t('title')} subtitle={t('subtitle')} cards={cards} />
-      </div>
+    <section id="varieties" className="relative bg-cream overflow-hidden">
+      <div className="max-w-[1100px] mx-auto px-6 py-[clamp(5rem,12svh,9rem)]">
 
-      {/* Tablet + desktop + landscape phone: centred header + 3-column grid */}
-      <div className="hidden md:flex [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:flex flex-col justify-center min-h-[100svh] py-[clamp(4rem,8svh,7rem)]">
-        <div className="relative max-w-6xl mx-auto px-6 w-full">
-
-          {/* Header */}
-          <div className="flex flex-col items-center text-center mb-[clamp(2.5rem,6svh,4rem)]">
-            <SectionHeader
-              eyebrow={t('title')}
-              title={t('subtitle')}
-              icon={<GiBerriesBowl className="text-berry/65" size={24} />}
-              ornamentSrc="/images/ornaments/varieties-ornament.svg"
-              accentColor="berry"
-              titleColor="cream"
-            />
-          </div>
-
-          {/* Grid */}
-          <div className="grid md:grid-cols-3 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:grid-cols-3 gap-6 lg:gap-8 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:gap-3">
-            {cards.map((card, i) => (
-              <SectionReveal key={card.key} delay={CARD_DELAYS[i]}>
-                <VarietyCard card={card} />
-              </SectionReveal>
-            ))}
-          </div>
-
+        <div className="flex flex-col items-start mb-[clamp(2.5rem,7svh,5rem)]">
+          <SectionHeader eyebrow={t('title')} title={t('subtitle')} />
         </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-14 md:gap-8 lg:gap-14">
+          {cards.map((card, i) => (
+            <SectionReveal key={card.key} delay={CARD_DELAYS[i]}>
+              <VarietyCard card={card} />
+            </SectionReveal>
+          ))}
+        </div>
+
       </div>
     </section>
   );
