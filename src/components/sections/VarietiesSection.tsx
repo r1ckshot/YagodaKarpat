@@ -1,257 +1,106 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import Image, { type StaticImageData } from 'next/image';
-import { GiBerriesBowl } from 'react-icons/gi';
+import Image from 'next/image';
+import { AnimatePresence } from 'framer-motion';
+import { PiArrowsOutSimpleLight } from 'react-icons/pi';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionReveal from '@/components/ui/SectionReveal';
 import SectionHeader from '@/components/ui/SectionHeader';
+import Lightbox from '@/components/ui/Lightbox';
+import LightboxImage from '@/components/ui/LightboxImage';
 
 import dukeImg     from '../../../public/images/varieties/duke.webp';
 import chandlerImg from '../../../public/images/varieties/chandler.webp';
 import elliottImg  from '../../../public/images/varieties/elliott.webp';
 
+// `month` is the harvest month number, shown as a decorative numeral next to the month name.
 const VARIETIES = [
-  { key: 'duke',     image: dukeImg     },
-  { key: 'chandler', image: chandlerImg },
-  { key: 'elliott',  image: elliottImg  },
+  { key: 'duke',     image: dukeImg,     month: '07' },
+  { key: 'chandler', image: chandlerImg, month: '08' },
+  { key: 'elliott',  image: elliottImg,  month: '09' },
 ] as const;
 
-const CARD_DELAYS = [0.3, 0.45, 0.6] as const;
-
-interface CardData {
-  key: string;
-  image: StaticImageData;
-  name: string;
-  period: string;
-  description: string;
-}
-
-function VarietyCard({ card }: { card: CardData }) {
-  return (
-    <div className="group rounded-2xl overflow-hidden border border-cream/[0.08] hover:border-cream/[0.18] transition-colors duration-300">
-
-      {/* Image + overlays */}
-      <div className="relative aspect-[4/5] xl:aspect-auto xl:h-[clamp(22rem,48svh,32rem)] overflow-hidden">
-        <Image
-          src={card.image}
-          alt={card.name}
-          fill
-          placeholder="blur"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          sizes="(max-width: 768px) 82vw, 33vw"
-        />
-
-        {/* Season badge */}
-        <div className="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-dark/65 backdrop-blur-sm border border-cream/20">
-          <span className="font-body text-sm font-semibold text-cream tracking-wide">
-            {card.period}
-          </span>
-        </div>
-
-        {/* Desktop only (≥1024px): bottom gradient + always-visible name */}
-        <div className="hidden xl:block absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-dark/80 to-transparent pointer-events-none" />
-        <div className="hidden xl:block absolute bottom-0 inset-x-0 px-5 pb-4 pointer-events-none">
-          <h3 className="font-heading text-[clamp(1.625rem,1.25rem_+_1.75vw,2rem)] text-cream leading-tight">
-            {card.name}
-          </h3>
-        </div>
-
-        {/* Desktop only (≥1024px): hover description panel — slides up from bottom */}
-        <div className="hidden xl:block absolute inset-x-0 bottom-0 bg-dark/85 backdrop-blur-sm px-5 pt-4 pb-5 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
-          <h3 className="font-heading text-[clamp(1.625rem,1.25rem_+_1.75vw,2rem)] text-cream leading-tight mb-3">
-            {card.name}
-          </h3>
-          <p className="font-body text-[clamp(1.0625rem,0.9375rem_+_0.625vw,1.1875rem)] text-cream/80 leading-relaxed text-pretty">
-            {card.description}
-          </p>
-        </div>
-      </div>
-
-      {/* Mobile + tablet (<1024px): text below image */}
-      <div className="xl:hidden bg-white/[0.04] px-5 py-5 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:px-3 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:py-2">
-        <h3 className="font-heading text-[clamp(1.625rem,1.25rem_+_1.75vw,2rem)] text-cream leading-tight mb-3 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:mb-1 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:text-lg">
-          {card.name}
-        </h3>
-        <p className="font-body text-[clamp(1.125rem,1rem_+_0.75vw,1.375rem)] text-cream/55 leading-relaxed text-pretty [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:text-xs [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:leading-snug">
-          {card.description}
-        </p>
-      </div>
-
-    </div>
-  );
-}
-
-// Mobile carousel — centered snap with arrows and dots
-function MobileCarousel({ title, subtitle, cards }: { title: string; subtitle: string; cards: CardData[] }) {
-  const [active, setActive] = useState(0);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const goTo = (idx: number) => {
-    if (idx < 0 || idx >= cards.length) return;
-    const el = scrollRef.current?.children[idx] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    setActive(idx);
-  };
-
-  // Detect active card by finding which card center is closest to the scroll viewport center
-  const handleScroll = () => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const center = container.scrollLeft + container.clientWidth / 2;
-    let closest = 0;
-    let minDist = Infinity;
-    Array.from(container.children).forEach((child, i) => {
-      const el = child as HTMLElement;
-      const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
-      if (dist < minDist) { minDist = dist; closest = i; }
-    });
-    setActive(closest);
-  };
-
-  return (
-    <div className="py-[clamp(4rem,8svh,7rem)] [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:py-3">
-      {/* Header */}
-      <div className="flex flex-col items-center text-center mb-8 px-6">
-        <SectionHeader
-          eyebrow={title}
-          title={subtitle}
-          icon={<GiBerriesBowl className="text-berry/65" size={24} />}
-          ornamentSrc="/images/ornaments/varieties-ornament.svg"
-          accentColor="berry"
-          titleColor="cream"
-          titleMarginClassName="mb-[clamp(1rem,2.5svh,1.5rem)]"
-        />
-      </div>
-
-      {/* Carousel */}
-      <SectionReveal delay={0.3}>
-        <div className="relative">
-          {/* Scroll track — cards centered via snap-center + first/last margins */}
-          <div
-            ref={scrollRef}
-            onScroll={handleScroll}
-            className="flex overflow-x-auto snap-x snap-mandatory gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {cards.map((card, i) => (
-              <div
-                key={card.key}
-                className={[
-                  'snap-center flex-none w-[78vw]',
-                  i === 0 ? 'ml-[11vw]' : '',
-                  i === cards.length - 1 ? 'mr-[11vw]' : '',
-                ].join(' ')}
-              >
-                <VarietyCard card={card} />
-              </div>
-            ))}
-          </div>
-
-          {/* Left arrow — hidden on first card */}
-          <button
-            onClick={() => goTo(active - 1)}
-            aria-label="Попередній сорт"
-            className={[
-              'absolute left-2 top-[33%] -translate-y-1/2 z-10',
-              'w-11 h-11 rounded-full bg-dark/80 backdrop-blur-sm border border-cream/25',
-              'flex items-center justify-center text-cream/85 hover:text-cream hover:bg-dark/95',
-              'transition-all duration-200',
-              active === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100',
-            ].join(' ')}
-          >
-            <ChevronLeft size={22} />
-          </button>
-
-          {/* Right arrow — hidden on last card */}
-          <button
-            onClick={() => goTo(active + 1)}
-            aria-label="Наступний сорт"
-            className={[
-              'absolute right-2 top-[33%] -translate-y-1/2 z-10',
-              'w-11 h-11 rounded-full bg-dark/80 backdrop-blur-sm border border-cream/25',
-              'flex items-center justify-center text-cream/85 hover:text-cream hover:bg-dark/95',
-              'transition-all duration-200',
-              active === cards.length - 1 ? 'opacity-0 pointer-events-none' : 'opacity-100',
-            ].join(' ')}
-          >
-            <ChevronRight size={22} />
-          </button>
-        </div>
-      </SectionReveal>
-
-      {/* Dots */}
-      {/* Padding gives each dot a 24px-tall tap target; the visible dot stays 6px */}
-      <div className="flex justify-center mt-[15px]">
-        {cards.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
-            aria-label={`Сорт ${i + 1}`}
-            className="group p-[9px]"
-          >
-            <span className={[
-              'block rounded-full transition-all duration-300',
-              i === active
-                ? 'w-5 h-[6px] bg-cream/70'
-                : 'w-[6px] h-[6px] bg-cream/25 group-hover:bg-cream/40',
-            ].join(' ')} />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
+// Layouts:
+// - phone portrait: one stacked card per variety (the page scrolls);
+// - md+ (tablet, desktop): three columns that fit one screen;
+// - landscape phones (height <= 480px, any width): photo and text side by side, one row per variety.
 export default function VarietiesSection() {
   const t = useTranslations('varieties');
-
-  const cards: CardData[] = VARIETIES.map(({ key, image }) => ({
-    key,
-    image,
-    name:        t(`${key}.name`),
-    period:      t(`${key}.period`),
-    description: t(`${key}.description`),
-  }));
+  const [open, setOpen] = useState<number | null>(null);
 
   return (
     <section
       id="varieties"
-      className="relative bg-dark min-h-[100svh]"
+      className="relative bg-cream py-[clamp(4.5rem,11svh,8rem)] md:min-h-[100svh] md:flex md:flex-col md:justify-center md:py-[clamp(3rem,7svh,5rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:min-h-0 [@media_(orientation:landscape)_and_(max-height:480px)]:py-14"
     >
-      {/* Mobile portrait: centered carousel with arrows + dots */}
-      <div className="md:hidden [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:hidden">
-        <MobileCarousel title={t('title')} subtitle={t('subtitle')} cards={cards} />
-      </div>
-
-      {/* Tablet + desktop + landscape phone: centred header + 3-column grid */}
-      <div className="hidden md:flex [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:flex flex-col justify-center min-h-[100svh] py-[clamp(4rem,8svh,7rem)]">
-        <div className="relative max-w-6xl mx-auto px-6 w-full">
-
-          {/* Header */}
-          <div className="flex flex-col items-center text-center mb-[clamp(2.5rem,6svh,4rem)]">
-            <SectionHeader
-              eyebrow={t('title')}
-              title={t('subtitle')}
-              icon={<GiBerriesBowl className="text-berry/65" size={24} />}
-              ornamentSrc="/images/ornaments/varieties-ornament.svg"
-              accentColor="berry"
-              titleColor="cream"
-            />
-          </div>
-
-          {/* Grid */}
-          <div className="grid md:grid-cols-3 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:grid-cols-3 gap-6 lg:gap-8 [@media_(orientation:landscape)_and_(max-height:380px)_and_(max-width:640px)]:gap-3">
-            {cards.map((card, i) => (
-              <SectionReveal key={card.key} delay={CARD_DELAYS[i]}>
-                <VarietyCard card={card} />
-              </SectionReveal>
-            ))}
-          </div>
-
+      <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
+        <div className="mb-[clamp(2.75rem,7svh,4.5rem)] md:mb-[clamp(1.75rem,4.5svh,3rem)]">
+          <SectionHeader eyebrow={t('title')} title={t('subtitle')} align="start" />
         </div>
+
+        <ol className="grid gap-[clamp(3.5rem,9svh,5rem)] md:grid-cols-3 md:gap-8 lg:gap-10 [@media_(orientation:landscape)_and_(max-height:480px)]:grid-cols-1 [@media_(orientation:landscape)_and_(max-height:480px)]:gap-12">
+          {VARIETIES.map(({ key, image, month }, i) => (
+            <li key={key}>
+              <SectionReveal delay={0.15 + i * 0.12}>
+                <article className="grid gap-6 md:gap-5 [@media_(orientation:landscape)_and_(max-height:480px)]:grid-cols-[42fr_58fr] [@media_(orientation:landscape)_and_(max-height:480px)]:items-center [@media_(orientation:landscape)_and_(max-height:480px)]:gap-8">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(i)}
+                    aria-label="Відкрити фото"
+                    className="group relative block w-full overflow-hidden rounded-3xl cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blueberry aspect-[4/3] md:aspect-auto md:h-[clamp(11rem,22svh,20rem)] 2xl:h-[clamp(14rem,24svh,24rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:aspect-[4/3] [@media_(orientation:landscape)_and_(max-height:480px)]:h-auto">
+                    <Image
+                      src={image}
+                      alt={t(`${key}.name`)}
+                      fill
+                      placeholder="blur"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                    />
+                    {/* Zoom hint: tells that the photo opens full size */}
+                    <span aria-hidden="true" className="absolute bottom-3 right-3 size-10 rounded-full bg-cream/90 text-blueberry flex items-center justify-center shadow-md transition-colors duration-200 group-hover:bg-blueberry group-hover:text-cream">
+                      <PiArrowsOutSimpleLight size={22} />
+                    </span>
+                  </button>
+
+                  <div>
+                    <div className="flex items-baseline gap-3">
+                      <span aria-hidden="true" className="font-heading italic font-normal text-[clamp(2.75rem,1.75rem_+_2.6vw,3.5rem)] leading-none text-blueberry/80 md:text-[clamp(2.25rem,min(1.5rem_+_1.8vw,6svh),3.25rem)]">
+                        {month}
+                      </span>
+                      <span className="font-body text-sm sm:text-base uppercase tracking-[0.3em] font-semibold text-blueberry">
+                        {t(`${key}.period`)}
+                      </span>
+                    </div>
+                    <h3 className="font-heading font-normal text-[clamp(2.25rem,1.7rem_+_2.4vw,3rem)] md:text-[clamp(2rem,min(1.3rem_+_1.6vw,6svh),2.75rem)] leading-[1.05] text-navy mt-[clamp(0.75rem,2svh,1.25rem)] mb-[clamp(0.625rem,1.6svh,1rem)]">
+                      {t(`${key}.name`)}
+                    </h3>
+                    <p className="font-heading font-normal text-[clamp(1.375rem,1.2rem_+_0.8vw,1.625rem)] md:text-[clamp(1.375rem,min(1rem_+_0.9vw,2.9svh),1.75rem)] 2xl:text-[clamp(1.75rem,3svh,2.125rem)] leading-[1.3] text-dark text-pretty">
+                      {t(`${key}.description`)}
+                    </p>
+                  </div>
+                </article>
+              </SectionReveal>
+            </li>
+          ))}
+        </ol>
       </div>
+
+      <AnimatePresence>
+        {open !== null && (
+          <Lightbox
+            onClose={() => setOpen(null)}
+            contentKey={open}
+            onPrev={() => setOpen(open - 1)}
+            onNext={() => setOpen(open + 1)}
+            hasPrev={open > 0}
+            hasNext={open < VARIETIES.length - 1}
+          >
+            <LightboxImage src={VARIETIES[open].image} alt={t(`${VARIETIES[open].key}.name`)} />
+          </Lightbox>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
