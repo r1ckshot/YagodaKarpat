@@ -4,10 +4,10 @@ import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { m, useInView } from 'framer-motion';
 import { Shovel, Sprout, Droplets, FlaskConical, Hand } from 'lucide-react';
-import { GiFarmTractor } from 'react-icons/gi';
 
 import SectionHeader from '@/components/ui/SectionHeader';
 import { EASING } from '@/lib/animations';
+import { BODY_TEXT, ITEM_TITLE } from '@/lib/typography';
 
 type LucideIcon = typeof Shovel;
 
@@ -26,113 +26,86 @@ interface StepData {
   description: string;
 }
 
-// ── Desktop animation: circle[i] → path[i] → circle[i+1] → ... ────────────────
-// The next circle starts every STEP; the whole run ends at about 3.55 s.
+// ── Laptop + desktop (lg+): five circles on a drawn W wave, text under each circle ─
+// Animation: circle[i] → path[i] → circle[i+1] → ... The next circle starts every STEP; the run ends at ~3.55 s.
 const BASE_DELAY  = 0.2;
 const STEP        = 0.7;
-const CIRCLE_DUR  = 0.45;
-const PATH_DUR    = 0.45;
-const TEXT_DUR    = 0.45;
+const DUR         = 0.45;
 const circleDelay = (i: number) => BASE_DELAY + i * STEP;
 const pathDelay   = (i: number) => circleDelay(i) + 0.3;
 
-// ── Wavy W-path SVG ──────────────────────────────────────────────────────────
-// Container: h-[28rem] = 448px  →  viewBox "0 0 1000 448"
-// All circles: w-16 h-16 (64px), radius = 32px
-// Top circles (i=0,2,4): center y = TOP_Y = 32 (right at container top)
-// Bottom circles (i=1,3): center y = BOT_Y = 200
-//   → paddingTop = BOT_Y − 32 = 168px so circle sits exactly at y=200
-//   → text ALWAYS below circle
-const TOP_Y   = 32;
-const BOT_Y   = 200;
-const BOT_PAD = BOT_Y - TOP_Y; // 168px
+// Wave height (top circle centre → bottom circle centre): follows the screen height so the section fits one screen.
+const WAVE = 'clamp(5rem, 15svh, 10.5rem)';
 
-const SVG_SEGMENTS = [
-  `M 100,${TOP_Y} C 200,${TOP_Y} 200,${BOT_Y} 300,${BOT_Y}`,
-  `M 300,${BOT_Y} C 400,${BOT_Y} 400,${TOP_Y} 500,${TOP_Y}`,
-  `M 500,${TOP_Y} C 600,${TOP_Y} 600,${BOT_Y} 700,${BOT_Y}`,
-  `M 700,${BOT_Y} C 800,${BOT_Y} 800,${TOP_Y} 900,${TOP_Y}`,
-];
+// One segment between two neighbouring columns: down (0, 2) or up (1, 3).
+const SEGMENTS = [0, 1, 2, 3].map((i) => (i % 2 ? 'M 0,100 C 100,100 100,0 200,0' : 'M 0,0 C 100,0 100,100 200,100'));
 
-// ── Step content block ────────────────────────────────────────────────────────
-function StepContent({ step, index }: { step: StepData; index: number }) {
-  return (
-    <div className="text-center px-1">
-      {/* Decorative step number */}
-      <span className="font-heading text-3xl text-forest/35 mb-1 block leading-none">
-        0{index + 1}
-      </span>
-      <h3 className="font-heading text-[clamp(1.625rem,1.25rem_+_1.75vw,2rem)] text-dark leading-tight mb-2">
-        {step.title}
-      </h3>
-      <p className="font-body text-[clamp(1.125rem,1rem_+_0.75vw,1.375rem)] text-dark/60 leading-relaxed text-pretty">
-        {step.description}
-      </p>
-    </div>
-  );
-}
-
-// ── Desktop xl+: wavy W-layout ────────────────────────────────────────────────
-function DesktopTimeline({ steps }: { steps: StepData[] }) {
+function WaveTimeline({ steps }: { steps: StepData[] }) {
   const ref    = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.3 });
 
   return (
-    <div ref={ref} className="relative grid grid-cols-5 h-[28rem]">
+    <div ref={ref} className="relative">
 
-      {/* Wavy W SVG — 4 segments drawn sequentially */}
-      <svg
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        viewBox="0 0 1000 448"
-        preserveAspectRatio="none"
-      >
-        {SVG_SEGMENTS.map((d, i) => (
-          <m.path
-            key={i}
+      {/* top-8 = radius of the circles, so the wave runs through their centres. Revealed left to right with a clip:
+          pathLength is wrong on a stretched SVG with a non-scaling stroke (the line stops short of the circle). */}
+      {SEGMENTS.map((d, i) => (
+        <m.svg
+          key={i}
+          className="absolute top-8 w-1/5 overflow-visible pointer-events-none"
+          style={{ height: WAVE, left: `${10 + i * 20}%` }}
+          viewBox="0 0 200 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          initial={{ clipPath: 'inset(-2px 100% -2px 0px)' }}
+          animate={inView ? { clipPath: 'inset(-2px 0% -2px 0px)' } : {}}
+          transition={{ duration: DUR, delay: pathDelay(i), ease: EASING.enter }}
+        >
+          <path
             d={d}
             fill="none"
             stroke="color-mix(in srgb, var(--color-forest) 40%, transparent)"
             strokeWidth="1.5"
-            strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
-            initial={{ pathLength: 0 }}
-            animate={inView ? { pathLength: 1 } : { pathLength: 0 }}
-            transition={{ duration: PATH_DUR, delay: pathDelay(i), ease: EASING.enter }}
           />
-        ))}
-      </svg>
+        </m.svg>
+      ))}
 
-      {steps.map((step, i) => {
-        const isTop = i % 2 === 0;
-        return (
-          <div
+      <ol className="relative grid grid-cols-5">
+        {steps.map((step, i) => (
+          <li
             key={step.key}
-            className="flex flex-col items-center justify-start px-2"
-            style={!isTop ? { paddingTop: `${BOT_PAD}px` } : undefined}
+            className="flex flex-col items-center px-1 xl:px-2"
+            style={i % 2 ? { paddingTop: WAVE } : undefined}
           >
-            {/* Circle */}
             <m.div
-              className="w-16 h-16 rounded-full bg-cream border-2 border-forest/45 flex items-center justify-center z-10 flex-none"
+              className="size-16 rounded-full bg-cream border-2 border-forest/45 flex items-center justify-center flex-none"
               style={{ boxShadow: '0 2px 14px color-mix(in srgb, var(--color-forest) 13%, transparent)' }}
               initial={{ opacity: 0, scale: 0.55 }}
               animate={inView ? { opacity: 1, scale: 1 } : {}}
-              transition={{ duration: CIRCLE_DUR, delay: circleDelay(i), ease: EASING.bounce }}
+              transition={{ duration: DUR, delay: circleDelay(i), ease: EASING.bounce }}
             >
-              <step.Icon size={28} className="text-forest" />
+              <step.Icon size={28} className="text-forest" aria-hidden="true" />
             </m.div>
-
-            {/* Content always below circle */}
             <m.div
-              className="mt-4"
+              className="mt-3 text-center"
               initial={{ opacity: 0, y: 10 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: TEXT_DUR, delay: circleDelay(i) + 0.1, ease: EASING.enter }}
+              transition={{ duration: DUR, delay: circleDelay(i) + 0.1, ease: EASING.enter }}
             >
-              <StepContent step={step} index={i} />
+              <span aria-hidden="true" className="block font-heading text-2xl text-forest/45 leading-none mb-1">
+                0{i + 1}
+              </span>
+              <h3 className={`${ITEM_TITLE} text-blueberry mb-2`}>
+                {step.title}
+              </h3>
+              <p className={`${BODY_TEXT} text-dark`}>
+                {step.description}
+              </p>
             </m.div>
-          </div>
-        );
-      })}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -179,10 +152,10 @@ function MobileStep({ step, index, isLast }: { step: StepData; index: number; is
         <span className="font-heading text-2xl text-forest/35 mb-1 block leading-none">
           0{index + 1}
         </span>
-        <h3 className="font-heading text-[clamp(1.625rem,1.25rem_+_1.75vw,2rem)] text-dark leading-tight mb-2">
+        <h3 className={`${ITEM_TITLE} text-blueberry mb-2`}>
           {step.title}
         </h3>
-        <p className="font-body text-[clamp(1.125rem,1rem_+_0.75vw,1.375rem)] text-dark/60 leading-relaxed text-pretty">
+        <p className={`${BODY_TEXT} text-dark`}>
           {step.description}
         </p>
       </m.div>
@@ -191,7 +164,7 @@ function MobileStep({ step, index, isLast }: { step: StepData; index: number; is
   );
 }
 
-// ── Mobile / tablet <xl: vertical timeline ────────────────────────────────────
+// ── Phones + tablets (<lg): vertical timeline ─────────────────────────────────
 function MobileTimeline({ steps }: { steps: StepData[] }) {
   return (
     <div className="flex flex-col">
@@ -221,29 +194,23 @@ export default function ProcessSection() {
   return (
     <section
       id="process"
-      className="relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center py-[clamp(4rem,8svh,7rem)]"
+      className="relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center py-[clamp(4rem,8svh,7rem)] lg:py-[clamp(2.5rem,6svh,4.5rem)]"
     >
-      <div className="relative max-w-6xl mx-auto px-6 w-full">
+      <div className="relative w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 lg:px-3 xl:px-10">
 
-        {/* Section header */}
-        <div className="flex flex-col items-center text-center mb-[clamp(1.5rem,4svh,3rem)]">
-          <SectionHeader
-            eyebrow={t('title')}
-            title={t('subtitle')}
-            icon={<GiFarmTractor className="text-forest/55" size={24} />}
-            ornamentSrc="/images/ornaments/process-ornament.svg"
-            ornamentLarge
-            accentColor="forest"
-          />
+        {/* Laptop + desktop (lg+): centred header, wave of steps */}
+        <div className="hidden lg:block">
+          <div className="mb-[clamp(1.5rem,5svh,3.5rem)]">
+            <SectionHeader eyebrow={t('title')} title={t('subtitle')} />
+          </div>
+          <WaveTimeline steps={steps} />
         </div>
 
-        {/* Desktop (xl+): wavy W-layout */}
-        <div className="hidden xl:block">
-          <DesktopTimeline steps={steps} />
-        </div>
-
-        {/* Mobile + tablet (<xl): vertical timeline */}
-        <div className="xl:hidden">
+        {/* Phones + tablets (<lg): header, then a vertical timeline (a narrow centred column on tablets) */}
+        <div className="lg:hidden max-w-xl mx-auto">
+          <div className="mb-[clamp(2rem,5svh,3rem)]">
+            <SectionHeader eyebrow={t('title')} title={t('subtitle')} align="start" />
+          </div>
           <MobileTimeline steps={steps} />
         </div>
 

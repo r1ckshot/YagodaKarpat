@@ -39,18 +39,25 @@
     "duke": {
       "name": "Duke",
       "period": "July",
-      "description": "Opens the season — and the heart. The sweetest, the most tender, the most anticipated. The first berry people wait for all year."
+      "description": "Opens the season — and the heart. The first berry of summer: firm, light blue, gently sweet, best straight from the bush.",
+      "details": "It blooms late but ripens early, so spring frosts harm it less often."
     },
     "chandler": {
       "name": "Chandler",
       "period": "August",
-      "description": "Large, juicy, with a rich, full flavour. The kind that catches the eye and stays in memory."
+      "description": "The heart of summer. Large, juicy and full of flavour — one of the biggest among blueberry varieties.",
+      "details": "It ripens slowly, not all at once, so fresh berries keep coming for several weeks."
     },
     "elliott": {
       "name": "Elliott",
       "period": "September",
-      "description": "Closes the season with grace. A firm berry with a gentle tartness — perfect for freezing through the long winter."
-    }
+      "description": "Closes the season with grace. A firm berry with a gentle tartness that slowly grows sweeter on the bush.",
+      "details": "It stays fresh for a long time — perfect for freezing, jam and baking for the long winter."
+    },
+    "openPhoto": "Open photo",
+    "prev": "Previous variety",
+    "next": "Next variety",
+    "choose": "Choose a variety"
   },
   "process": {
     "title": "How We Grow",
@@ -58,23 +65,23 @@
     "steps": {
       "soil": {
         "title": "Soil",
-        "description": "Blueberries love an acidic environment. We prepare the soil so every plant thrives."
+        "description": "We prepare the acidic soil blueberries love."
       },
       "planting": {
         "title": "Planting",
-        "description": "Every seedling is planted with care. The first years are the most important."
+        "description": "Every seedling is planted with care."
       },
       "care": {
         "title": "Watering",
-        "description": "Drip-fed from Carpathian mountain springs — pure water, pure berry."
+        "description": "Drip by drip, with pure Carpathian spring water."
       },
       "feeding": {
         "title": "Feeding",
-        "description": "Fertilisers, like vitamins, — only what the plant needs to stay healthy."
+        "description": "Only what the plant needs to stay healthy."
       },
       "harvest": {
         "title": "Harvest",
-        "description": "Every berry is picked by hand. That is the only way to tell when it is truly ripe."
+        "description": "Only by hand, when the berry is truly ripe."
       }
     }
   },

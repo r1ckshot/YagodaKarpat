@@ -9,13 +9,14 @@ const TITLE_TEXT = {
   dark:  'text-navy',
 } as const;
 
+// Colour levels: on dark sections (cream title) the eyebrow is the light berry blue, on cream ones the berry blue.
 const EYEBROW_TEXT = {
-  cream: 'text-cream/80',
+  cream: 'text-blueberry-light',
   dark:  'text-blueberry',
 } as const;
 
 const RULE_BG = {
-  cream: 'bg-cream/60',
+  cream: 'bg-blueberry-light/70',
   dark:  'bg-blueberry',
 } as const;
 

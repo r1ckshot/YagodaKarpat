@@ -6,6 +6,7 @@
   --color-forest-deep: #007d44; /* buttons with cream text: 4.8:1 contrast (forest gives 4.3) */
   --color-leaf:       #608C2B;  /* leaf on blueberry illustration */
   --color-blueberry:  #3A598C;  /* berry color */
+  --color-blueberry-light: #A6BDE3; /* berry color lifted for dark backgrounds: eyebrows, item titles (9:1 on dark) */
   --color-berry:      #CC2E1F;  /* "Ягода" text */
   --color-navy:       #174086;  /* "Blueberry" text + bottom wave */
   --color-dark:       #1A1A2E;  /* dark background, body text */

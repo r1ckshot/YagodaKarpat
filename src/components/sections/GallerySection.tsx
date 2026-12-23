@@ -281,7 +281,7 @@ export default function GallerySection() {
       ref={sectionRef}
       id="gallery"
       className="relative bg-dark min-h-[100svh] flex flex-col justify-center [overflow-x:clip]
-                 py-[clamp(4rem,8svh,7rem)]
+                 py-[clamp(4rem,8svh,7rem)] lg:py-[clamp(2.5rem,6svh,5rem)]
                  [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:py-[clamp(2rem,4svh,3rem)]"
     >
       <div className="max-w-6xl mx-auto px-6 w-full">

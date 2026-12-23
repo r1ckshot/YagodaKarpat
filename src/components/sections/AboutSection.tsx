@@ -11,6 +11,7 @@ import SectionHeader from '@/components/ui/SectionHeader';
 import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import Highlight from '@/components/ui/Highlight';
+import { BODY_TEXT } from '@/lib/typography';
 
 export default function AboutSection() {
   const t = useTranslations();
@@ -35,11 +36,11 @@ export default function AboutSection() {
         style={{ opacity: 0.14, filter: 'blur(1.5px)', mixBlendMode: 'multiply' }}
       />
 
-      <div className="relative max-w-6xl mx-auto px-6">
+      <div className="relative max-w-6xl xl:max-w-7xl mx-auto px-6">
         <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto] lg:gap-16 xl:gap-24 items-center">
 
           {/* ── Text column ── */}
-          <div className="flex flex-col items-center text-center max-w-2xl mx-auto lg:mx-0 mb-14 lg:mb-0">
+          <div className="flex flex-col items-center text-center max-w-2xl xl:max-w-3xl mx-auto lg:mx-0 mb-14 lg:mb-0">
 
             <SectionHeader
               eyebrow={t('about.title')}
@@ -48,13 +49,14 @@ export default function AboutSection() {
               ornamentSrc="/images/ornaments/about-ornament.svg"
               accentColor="forest"
               iconRowClassName="mb-[clamp(1.75rem,4.5svh,2.75rem)]"
+              titleMarginClassName="mb-[clamp(1.5rem,4svh,2.5rem)]"
             />
 
             {/* Paragraph 1 */}
             <SectionReveal delay={0.3} className="mb-[clamp(1rem,2.5svh,1.75rem)]">
-              <p ref={textRef} className="font-body text-[clamp(1.1875rem,0.95rem_+_1vw,1.5625rem)] text-dark/70 leading-relaxed text-pretty">
-                <span aria-hidden="true" className="font-heading text-[2em] text-blueberry/25 select-none" style={{ lineHeight: 0, display: 'inline-block', verticalAlign: '-0.15em' }}>&quot;</span>{' '}
-                {t('about.description1')}
+              {/* Typographic curly quotes in the text's own serif, size and colour: the two paragraphs read as one quote */}
+              <p ref={textRef} className={`${BODY_TEXT} text-dark`}>
+                &ldquo;{t('about.description1')}
                 <Highlight inView={inView} className="text-dark/90 font-medium" delay={0.8}>
                   {t('about.descriptionHighlight')}
                 </Highlight>
@@ -64,12 +66,12 @@ export default function AboutSection() {
 
             {/* Paragraph 2 */}
             <SectionReveal delay={0.4}>
-              <p className="font-body text-[clamp(1.1875rem,0.95rem_+_1vw,1.5625rem)] text-dark/70 leading-relaxed text-pretty">
+              <p className={`${BODY_TEXT} text-dark`}>
                 {t('about.description3')}
                 <Highlight inView={inView} as="strong" delay={1.5}>
                   {t('about.description3Help')}
                 </Highlight>
-                {' '}<span aria-hidden="true" className="font-heading text-[2em] text-blueberry/25 select-none" style={{ lineHeight: 0, display: 'inline-block', verticalAlign: '-0.15em' }}>&quot;</span>
+                &rdquo;
               </p>
             </SectionReveal>
 
