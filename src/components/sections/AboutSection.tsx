@@ -43,6 +43,7 @@ export default function AboutSection() {
           <div className="flex flex-col items-center text-center max-w-2xl xl:max-w-3xl mx-auto lg:mx-0 mb-14 lg:mb-0">
 
             <SectionHeader
+              motif="about"
               eyebrow={t('about.title')}
               title={t('about.subtitle')}
               icon={<PiFarmFill className="text-forest/55" size={24} />}

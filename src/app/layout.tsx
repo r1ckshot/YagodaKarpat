@@ -81,11 +81,11 @@ export default function RootLayout({
         {/* Picks the hero entrance (first visit / refresh) before first paint — see splashState.ts */}
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         {/* Preload logo layers — the hero entrance starts from the static HTML, before hydration */}
-        <link rel="preload" as="image" href="/images/logo/mountains-v1.webp" fetchPriority="high" />
-        <link rel="preload" as="image" href="/images/logo/blueberry-v1.webp" />
-        <link rel="preload" as="image" href="/images/logo/title-v1.webp" />
-        <link rel="preload" as="image" href="/images/logo/bottom-wave-v1.webp" />
-        <link rel="preload" as="image" href="/images/logo/bottom-title-v2.webp" />
+        <link rel="preload" as="image" href="/images/logo/mountains-v2.svg" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/logo/blueberry-v2.webp" />
+        <link rel="preload" as="image" href="/images/logo/title-v2.svg" />
+        <link rel="preload" as="image" href="/images/logo/bottom-wave-v2.svg" />
+        <link rel="preload" as="image" href="/images/logo/bottom-title-v3.svg" />
         {/* Preload the hero poster that is shown: same md breakpoint as HeroSection */}
         <link rel="preload" as="image" href="/images/hero-poster-portrait-v1.webp" media="(max-width: 767.98px)" fetchPriority="high" />
         <link rel="preload" as="image" href="/images/hero-poster-landscape-v3.webp" media="(min-width: 768px)" fetchPriority="high" />

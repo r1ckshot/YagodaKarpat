@@ -3,25 +3,25 @@
 import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { m, useInView } from 'framer-motion';
-import { Shovel, Sprout, Droplets, FlaskConical, Hand } from 'lucide-react';
 
+import { FeedingIcon, HarvestIcon, PlantingIcon, SoilIcon, WateringIcon } from '@/components/ui/LineArt';
 import SectionHeader from '@/components/ui/SectionHeader';
 import { EASING } from '@/lib/animations';
 import { BODY_TEXT, ITEM_TITLE } from '@/lib/typography';
 
-type LucideIcon = typeof Shovel;
+type StepIcon = typeof SoilIcon;
 
-const STEPS: { key: string; Icon: LucideIcon }[] = [
-  { key: 'soil',     Icon: Shovel       },
-  { key: 'planting', Icon: Sprout       },
-  { key: 'care',     Icon: Droplets     },
-  { key: 'feeding',  Icon: FlaskConical },
-  { key: 'harvest',  Icon: Hand         },
+const STEPS: { key: string; Icon: StepIcon }[] = [
+  { key: 'soil',     Icon: SoilIcon     },
+  { key: 'planting', Icon: PlantingIcon },
+  { key: 'care',     Icon: WateringIcon },
+  { key: 'feeding',  Icon: FeedingIcon  },
+  { key: 'harvest',  Icon: HarvestIcon  },
 ];
 
 interface StepData {
   key:         string;
-  Icon:        LucideIcon;
+  Icon:        StepIcon;
   title:       string;
   description: string;
 }
@@ -47,12 +47,12 @@ function WaveTimeline({ steps }: { steps: StepData[] }) {
   return (
     <div ref={ref} className="relative">
 
-      {/* top-8 = radius of the circles, so the wave runs through their centres. Revealed left to right with a clip:
+      {/* top-10 = radius of the circles, so the wave runs through their centres. Revealed left to right with a clip:
           pathLength is wrong on a stretched SVG with a non-scaling stroke (the line stops short of the circle). */}
       {SEGMENTS.map((d, i) => (
         <m.svg
           key={i}
-          className="absolute top-8 w-1/5 overflow-visible pointer-events-none"
+          className="absolute top-10 w-1/5 overflow-visible pointer-events-none"
           style={{ height: WAVE, left: `${10 + i * 20}%` }}
           viewBox="0 0 200 100"
           preserveAspectRatio="none"
@@ -79,13 +79,13 @@ function WaveTimeline({ steps }: { steps: StepData[] }) {
             style={i % 2 ? { paddingTop: WAVE } : undefined}
           >
             <m.div
-              className="size-16 rounded-full bg-cream border-2 border-forest/45 flex items-center justify-center flex-none"
+              className="size-20 rounded-full bg-cream border-2 border-forest/45 flex items-center justify-center flex-none"
               style={{ boxShadow: '0 2px 14px color-mix(in srgb, var(--color-forest) 13%, transparent)' }}
               initial={{ opacity: 0, scale: 0.55 }}
               animate={inView ? { opacity: 1, scale: 1 } : {}}
               transition={{ duration: DUR, delay: circleDelay(i), ease: EASING.bounce }}
             >
-              <step.Icon size={28} className="text-forest" aria-hidden="true" />
+              <step.Icon className="size-12 text-forest" />
             </m.div>
             <m.div
               className="mt-3 text-center"
@@ -119,15 +119,15 @@ function MobileStep({ step, index, isLast }: { step: StepData; index: number; is
     <div ref={ref} className="flex gap-5 items-stretch">
 
       {/* Left: circle + connector — no mt to avoid white gap at scaleY:0 */}
-      <div className="flex flex-col items-center flex-none w-12">
+      <div className="flex flex-col items-center flex-none w-14">
         <m.div
-          className="w-12 h-12 rounded-full bg-cream border-2 border-forest/40 flex items-center justify-center flex-none"
+          className="size-14 rounded-full bg-cream border-2 border-forest/40 flex items-center justify-center flex-none"
           style={{ boxShadow: '0 2px 8px color-mix(in srgb, var(--color-forest) 10%, transparent)' }}
           initial={{ opacity: 0, scale: 0.55 }}
           animate={inView ? { opacity: 1, scale: 1 } : {}}
           transition={{ duration: 0.55, ease: EASING.bounce }}
         >
-          <step.Icon size={22} className="text-forest" />
+          <step.Icon className="size-9 text-forest" />
         </m.div>
 
         {!isLast && (
@@ -201,7 +201,7 @@ export default function ProcessSection() {
         {/* Laptop + desktop (lg+): centred header, wave of steps */}
         <div className="hidden lg:block">
           <div className="mb-[clamp(1.5rem,5svh,3.5rem)]">
-            <SectionHeader eyebrow={t('title')} title={t('subtitle')} />
+            <SectionHeader motif="process" eyebrow={t('title')} title={t('subtitle')} />
           </div>
           <WaveTimeline steps={steps} />
         </div>
@@ -209,7 +209,7 @@ export default function ProcessSection() {
         {/* Phones + tablets (<lg): header, then a vertical timeline (a narrow centred column on tablets) */}
         <div className="lg:hidden max-w-xl mx-auto">
           <div className="mb-[clamp(2rem,5svh,3rem)]">
-            <SectionHeader eyebrow={t('title')} title={t('subtitle')} align="start" />
+            <SectionHeader motif="process" eyebrow={t('title')} title={t('subtitle')} align="start" />
           </div>
           <MobileTimeline steps={steps} />
         </div>

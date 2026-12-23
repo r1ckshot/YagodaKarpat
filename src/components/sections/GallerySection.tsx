@@ -292,6 +292,7 @@ export default function GallerySection() {
                         [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:mb-[clamp(1.5rem,3svh,2.5rem)]
                         [@media_(orientation:landscape)_and_(max-height:380px)]:mb-2">
           <SectionHeader
+            motif="gallery"
             eyebrow={t('title')}
             title={t('subtitle')}
             icon={<BsFillCameraFill className="text-berry/65" size={24} />}

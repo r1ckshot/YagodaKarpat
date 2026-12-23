@@ -35,7 +35,7 @@ export default function ContactSection() {
     <section id="contact" className="relative bg-cream min-h-[100svh] flex flex-col justify-center py-[clamp(4.5rem,12svh,9rem)] md:py-[clamp(3rem,7svh,5rem)] border-t border-dark/10">
       <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
         <div className="mb-[clamp(2.5rem,7svh,5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
-          <SectionHeader eyebrow={t('title')} title={t('subtitle')} align="start" />
+          <SectionHeader motif="contact" eyebrow={t('title')} title={t('subtitle')} align="start" />
         </div>
 
         <div className="grid gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16 items-start">

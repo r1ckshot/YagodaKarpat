@@ -8,8 +8,8 @@ import { coverScreen } from '@/lib/transitionBus';
 import { clearIntro } from '@/lib/splashState';
 
 const LOCALES = [
-  { code: 'uk' as const, label: 'Українська', short: 'УКР' },
-  { code: 'en' as const, label: 'English',    short: 'EN' },
+  { code: 'uk' as const, label: 'Українська' },
+  { code: 'en' as const, label: 'English' },
 ];
 
 interface LanguageSwitcherProps {
@@ -21,49 +21,37 @@ export default function LanguageSwitcher({ variant = 'compact' }: LanguageSwitch
   const router = useRouter();
   const pathname = usePathname();
 
-  const otherLocale = LOCALES.find(l => l.code !== locale)?.code as 'uk' | 'en' | undefined;
+  const other = locale === 'uk' ? LOCALES[1] : LOCALES[0];
 
   // Prefetch the other locale so navigation is instant when user switches.
   useEffect(() => {
-    if (otherLocale) router.prefetch(pathname, { locale: otherLocale });
+    router.prefetch(pathname, { locale: other.code });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, otherLocale]);
+  }, [pathname, other.code]);
 
-  const switchLocale = async (newLocale: 'uk' | 'en') => {
-    if (newLocale === locale) return;
+  const switchLocale = async () => {
     // Remember the choice for the bare domain (src/proxy.ts), one year
-    document.cookie = `${LOCALE_COOKIE}=${newLocale}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `${LOCALE_COOKIE}=${other.code}; path=/; max-age=31536000; samesite=lax`;
     const hash = window.location.hash;
     await coverScreen();                                                      // curtain sweeps in (~0.92s)
     clearIntro();                                                             // new page mounts with a static hero
-    router.replace(pathname + hash, { locale: newLocale, scroll: false });   // navigate while covered, preserve hash
+    router.replace(pathname + hash, { locale: other.code, scroll: false });   // navigate while covered, preserve hash
     // reveal is triggered by LocaleTransition on the new page after it mounts
   };
 
-  // Both variants are the same segmented pill: one tap switches, the active language is filled.
-  // compact (desktop navbar): globe + short codes; full (mobile menu): full-width, full names.
-  const full = variant === 'full';
+  // One button that names the language it switches to, in that language. A third language would turn it into a menu.
+  // compact: desktop navbar; full: full-width button at the top of the mobile menu.
   return (
-    <div className={`flex items-center gap-2 ${full ? 'w-full max-w-sm' : ''}`}>
-      {!full && <Globe size={18} aria-hidden="true" className="text-white/70 shrink-0" />}
-      <div role="group" aria-label="Мова / Language"
-        className={`flex p-[3px] rounded-full border border-cream/25 font-body ${full ? 'w-full text-[15px]' : 'text-[15px]'}`}>
-        {LOCALES.map(({ code, label, short }) => (
-          <button
-            key={code}
-            onClick={() => switchLocale(code)}
-            aria-pressed={code === locale}
-            lang={code}
-            className={`rounded-full transition-colors duration-200 ${full ? 'flex-1 py-2' : 'px-3 py-1'} ${
-              code === locale
-                ? 'bg-forest-deep text-cream font-semibold cursor-default'
-                : 'text-cream/75 hover:text-cream'
-            }`}
-          >
-            {full ? label : short}
-          </button>
-        ))}
-      </div>
-    </div>
+    <button
+      type="button"
+      onClick={switchLocale}
+      lang={other.code}
+      className={`flex items-center justify-center gap-2 rounded-full border border-cream/30 font-body text-base text-cream/90 transition-colors duration-200 hover:border-cream/60 hover:bg-cream/10 hover:text-cream ${
+        variant === 'full' ? 'w-full max-w-sm py-2.5' : 'px-4 py-1.5'
+      }`}
+    >
+      <Globe size={18} aria-hidden="true" className="shrink-0" />
+      {other.label}
+    </button>
   );
 }

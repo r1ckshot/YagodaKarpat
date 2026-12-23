@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
       // Versioned public files (name-v1.ext) never change in place: replacing one means
       // a new version number, so browsers may keep it for a year.
       {
-        source: '/:file(.*-v\\d+\\.(?:mp4|webp))',
+        source: '/:file(.*-v\\d+\\.(?:mp4|webp|svg))',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {

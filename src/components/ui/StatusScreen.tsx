@@ -23,29 +23,29 @@ export default function StatusScreen({
           so the message and action fit without scrolling */}
       <div className="w-[clamp(15rem,11rem_+_16vw,22rem)] max-w-[min(80vw,40svh)] flex flex-col items-center [@media_(orientation:landscape)_and_(max-width:932px)]:hidden">
         <Image
-          src="/images/logo/mountains-v1.webp"
+          src="/images/logo/mountains-v2.svg"
           alt="" aria-hidden="true" width={527} height={225}
           className="w-[90%] h-auto"
         />
         <Image
-          src="/images/logo/blueberry-v1.webp"
-          alt="Ягода Карпат" width={256} height={196}
+          src="/images/logo/blueberry-v2.webp"
+          alt="Ягода Карпат" width={448} height={343}
           className="w-[35%] h-auto -mt-[7%]"
         />
         <Image
-          src="/images/logo/title-v1.webp"
+          src="/images/logo/title-v2.svg"
           alt="" aria-hidden="true" width={757} height={107}
           className="w-full h-auto mt-[1%]"
         />
         <Image
-          src="/images/logo/bottom-wave-v1.webp"
+          src="/images/logo/bottom-wave-v2.svg"
           alt="" aria-hidden="true" width={681} height={89}
           className="w-full h-auto"
         />
         <div className="relative -mt-[7%] w-full flex justify-center">
           <Image
-            src="/images/logo/bottom-title-v1.webp"
-            alt="" aria-hidden="true" width={937} height={366}
+            src="/images/logo/bottom-title-v3.svg"
+            alt="" aria-hidden="true" width={440} height={172}
             className="w-[35%] h-auto"
           />
         </div>

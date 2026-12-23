@@ -42,25 +42,25 @@ export default function HeroLogo({ className = '', overVideo = false, fly = fals
       )}
 
       <img
-        src="/images/logo/mountains-v1.webp"
+        src="/images/logo/mountains-v2.svg"
         alt="" aria-hidden="true" width={527} height={225}
         className="yk-in w-[90%] h-auto"
         style={entrance(0.15, 0)}
       />
       <img
-        src="/images/logo/blueberry-v1.webp"
-        alt="Ягода Карпат" width={256} height={196}
+        src="/images/logo/blueberry-v2.webp"
+        alt="Ягода Карпат" width={448} height={343}
         className="yk-in w-[35%] h-auto -mt-[7%]"
         style={{ ...entrance(0.6, 0.12, 'yk-pop', 0.55), '--yk-ease': 'cubic-bezier(0.34, 1.56, 0.64, 1)' } as React.CSSProperties}
       />
       <img
-        src="/images/logo/title-v1.webp"
+        src="/images/logo/title-v2.svg"
         alt="" aria-hidden="true" width={757} height={107}
         className="yk-in w-full h-auto mt-[1%]"
         style={entrance(1.0, 0.24)}
       />
       <img
-        src="/images/logo/bottom-wave-v1.webp"
+        src="/images/logo/bottom-wave-v2.svg"
         alt="" aria-hidden="true" width={681} height={89}
         className="yk-in w-full h-auto"
         style={entrance(1.35, 0.34, 'yk-wave')}
@@ -74,7 +74,7 @@ export default function HeroLogo({ className = '', overVideo = false, fly = fals
             style={{ background: GLOW_BG, ...entrance(1.7, 0.44, 'yk-fade') }} />
         )}
         <img
-          src="/images/logo/bottom-title-v2.webp"
+          src="/images/logo/bottom-title-v3.svg"
           alt="" aria-hidden="true" width={440} height={172}
           className="yk-in relative w-[35%] h-auto"
           style={entrance(1.7, 0.44)}

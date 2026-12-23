@@ -64,6 +64,7 @@ export default function VarietiesSection() {
       <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
         <div className="mb-[clamp(1.75rem,4svh,2.5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
           <SectionHeader
+            motif="varieties"
             eyebrow={t('title')}
             title={t('subtitle')}
             align="center"
