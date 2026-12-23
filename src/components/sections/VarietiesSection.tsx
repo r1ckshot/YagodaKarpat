@@ -12,6 +12,7 @@ import SectionHeader from '@/components/ui/SectionHeader';
 import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import { BODY_TEXT, ITEM_TITLE } from '@/lib/typography';
+import { SECTION_SPACE } from '@/lib/layout';
 
 import dukeImg     from '../../../public/images/varieties/duke.webp';
 import chandlerImg from '../../../public/images/varieties/chandler.webp';
@@ -59,7 +60,7 @@ export default function VarietiesSection() {
   return (
     <section
       id="varieties"
-      className="relative bg-dark min-h-[100svh] flex flex-col justify-center py-[clamp(4.5rem,11svh,8rem)] md:py-[clamp(2.5rem,6svh,4.5rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:py-14"
+      className={`relative bg-dark min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(2.5rem,6svh,4.5rem)]`}
     >
       <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
         <div className="mb-[clamp(1.75rem,4svh,2.5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">

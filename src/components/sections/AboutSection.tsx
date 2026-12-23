@@ -12,6 +12,7 @@ import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import Highlight from '@/components/ui/Highlight';
 import { BODY_TEXT } from '@/lib/typography';
+import { SECTION_SPACE } from '@/lib/layout';
 
 export default function AboutSection() {
   const t = useTranslations();
@@ -23,7 +24,7 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      className="relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center py-[clamp(4rem,8svh,7rem)]"
+      className={`relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(4rem,8svh,7rem)]`}
     >
 
       {/* Decorative blueberry — bottom-right corner, partially cropped */}

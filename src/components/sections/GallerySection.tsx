@@ -12,6 +12,7 @@ import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import { BODY_TEXT } from '@/lib/typography';
 import { LIGHTBOX_SIZES, prefetchImages } from '@/lib/prefetchImages';
+import { SECTION_SPACE } from '@/lib/layout';
 
 import bloomImg   from '../../../public/images/gallery/blueberry-blooming.webp';
 import berriesImg from '../../../public/images/gallery/ripe-berries.webp';
@@ -94,7 +95,7 @@ export default function GallerySection() {
     <section
       ref={sectionRef}
       id="gallery"
-      className="relative bg-dark min-h-[100svh] flex flex-col justify-center py-[clamp(4.5rem,11svh,8rem)] md:py-[clamp(2.5rem,6svh,4.5rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:py-14"
+      className={`relative bg-dark min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(2.5rem,6svh,4.5rem)]`}
     >
       <div className="w-full px-6 md:px-10 mb-[clamp(1.75rem,4svh,2.5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
         <SectionHeader

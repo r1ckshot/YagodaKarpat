@@ -8,6 +8,7 @@ import { FeedingIcon, HarvestIcon, PlantingIcon, SoilIcon, WateringIcon } from '
 import SectionHeader from '@/components/ui/SectionHeader';
 import { EASING } from '@/lib/animations';
 import { BODY_TEXT, ITEM_TITLE } from '@/lib/typography';
+import { SECTION_SPACE } from '@/lib/layout';
 
 type StepIcon = typeof SoilIcon;
 
@@ -194,7 +195,7 @@ export default function ProcessSection() {
   return (
     <section
       id="process"
-      className="relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center py-[clamp(4rem,8svh,7rem)] lg:py-[clamp(2.5rem,6svh,4.5rem)]"
+      className={`relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(4rem,8svh,7rem)] lg:py-[clamp(2.5rem,6svh,4.5rem)]`}
     >
       <div className="relative w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 lg:px-3 xl:px-10">
 

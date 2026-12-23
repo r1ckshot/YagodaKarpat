@@ -12,6 +12,7 @@ import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import storksImg from '../../../public/images/sections/contact-storks.webp';
 import { BODY_TEXT } from '@/lib/typography';
+import { SECTION_SPACE } from '@/lib/layout';
 
 const PHONES = [
   { display: '098 804 07 63', tel: '+380988040763' },
@@ -32,7 +33,7 @@ export default function ContactSection() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   return (
-    <section id="contact" className="relative bg-cream min-h-[100svh] flex flex-col justify-center py-[clamp(4.5rem,12svh,9rem)] md:py-[clamp(3rem,7svh,5rem)] border-t border-dark/10">
+    <section id="contact" className={`relative bg-cream min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(3rem,7svh,5rem)] border-t border-dark/10`}>
       <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
         <div className="mb-[clamp(2.5rem,7svh,5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
           <SectionHeader motif="contact" eyebrow={t('title')} title={t('subtitle')} align="start" />
