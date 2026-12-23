@@ -8,14 +8,15 @@
     "varieties": "Varieties",
     "process": "How We Grow",
     "gallery": "Gallery",
-    "contact": "Contact"
+    "contact": "Contact",
+    "menu": "Menu"
   },
   "hero": {
     "tagline": "Fine Prykarpattian Blueberries",
     "subtitle": "Juicy. Carpathian. Authentic.",
     "cta": "Learn more",
     "seasonOpen": "Season open",
-    "seasonClosed": "Season closed"
+    "seasonClosed": "Season: July - September"
   },
   "season": {
     "open": "Season open",
@@ -111,6 +112,9 @@
     "location": "Where to find us",
     "locationLine1": "Prykarpattia,",
     "locationLine2": "Hora tract"
+  },
+  "footer": {
+    "region": "Prykarpattia"
   },
   "notFound": {
     "title": "Page not found",

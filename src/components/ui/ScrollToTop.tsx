@@ -5,10 +5,15 @@ import { ArrowUp } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
 
 const SHOW_AFTER_PX = 400;
-const isPastThreshold = (y: number) => y > SHOW_AFTER_PX;
+// The footer at the page end: the button would cover its text there
+const PAGE_END_PX = 140;
+
+// Only while scrolling up: on phones the button would otherwise cover the text being read
+const isWanted = (y: number, goingDown: boolean) =>
+  !goingDown && y > SHOW_AFTER_PX && y + window.innerHeight < document.documentElement.scrollHeight - PAGE_END_PX;
 
 export default function ScrollToTop() {
-  const visible = useScrollPosition(isPastThreshold);
+  const visible = useScrollPosition(isWanted);
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -22,7 +27,7 @@ export default function ScrollToTop() {
           transition={{ duration: 0.3, ease: [0.33, 1, 0.68, 1] }}
           onClick={scrollToTop}
           aria-label="Scroll to top"
-          className="fixed z-50 w-11 h-11 md:w-12 md:h-12 lg:w-13 lg:h-13 rounded-full bg-forest text-white flex items-center justify-center shadow-lg hover:bg-forest/80 transition-colors duration-200"
+          className="fixed z-40 size-12 rounded-full border border-cream/40 bg-dark/60 text-cream flex items-center justify-center hover:bg-dark/85 transition-colors duration-200"
           style={{
             bottom: 'max(1rem, env(safe-area-inset-bottom, 0px))',
             right:  'max(1rem, env(safe-area-inset-right, 0px))',

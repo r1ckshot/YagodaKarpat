@@ -12,7 +12,7 @@ import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import storksImg from '../../../public/images/sections/contact-storks.webp';
 import { BODY_TEXT } from '@/lib/typography';
-import { SECTION_SPACE } from '@/lib/layout';
+import { SECTION_FRAME } from '@/lib/layout';
 
 const PHONES = [
   { display: '098 804 07 63', tel: '+380988040763' },
@@ -33,13 +33,13 @@ export default function ContactSection() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   return (
-    <section id="contact" className={`relative bg-cream min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(3rem,7svh,5rem)] border-t border-dark/10`}>
-      <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
+    <section id="contact" className={`relative bg-cream ${SECTION_FRAME} border-t border-dark/10`}>
+      <div className="flex-1 flex flex-col w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
         <div className="mb-[clamp(2.5rem,7svh,5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
           <SectionHeader motif="contact" eyebrow={t('title')} title={t('subtitle')} align="start" />
         </div>
 
-        <div className="grid gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16 items-start">
+        <div className="grid gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16 items-start md:my-auto">
           <div>
             {/* Invite as a large serif lead */}
             <SectionReveal>
@@ -51,7 +51,7 @@ export default function ContactSection() {
 
             {/* Call buttons: stacked on phones, two per row at lg (narrow column), in a row where there is room */}
             <SectionReveal delay={0.15}>
-              <p className={`${LABEL} mt-[clamp(2.5rem,6svh,3.5rem)] mb-4`}>{t('phone')}</p>
+              <p className={`${LABEL} mt-[clamp(2.5rem,6svh,3.5rem)] lg:mt-[clamp(2rem,5svh,3.5rem)] mb-4`}>{t('phone')}</p>
               <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 {PHONES.map(({ display, tel }) => (
                   <a
@@ -68,7 +68,7 @@ export default function ContactSection() {
 
             {/* Social links as full-width rows + location */}
             <SectionReveal delay={0.25}>
-              <div className="mt-[clamp(2.5rem,6svh,3.5rem)] grid gap-8 sm:grid-cols-[2fr_3fr]">
+              <div className="mt-[clamp(2.5rem,6svh,3.5rem)] lg:mt-[clamp(2rem,5svh,3.5rem)] grid gap-8 sm:grid-cols-[2fr_3fr]">
                 <div>
                   <p className={`${LABEL} mb-3`}>{t('social')}</p>
                   <ul className="flex flex-col">

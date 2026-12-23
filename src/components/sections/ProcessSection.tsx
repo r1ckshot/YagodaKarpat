@@ -8,7 +8,7 @@ import { FeedingIcon, HarvestIcon, PlantingIcon, SoilIcon, WateringIcon } from '
 import SectionHeader from '@/components/ui/SectionHeader';
 import { EASING } from '@/lib/animations';
 import { BODY_TEXT, ITEM_TITLE } from '@/lib/typography';
-import { SECTION_SPACE } from '@/lib/layout';
+import { SECTION_FRAME } from '@/lib/layout';
 
 type StepIcon = typeof SoilIcon;
 
@@ -46,7 +46,7 @@ function WaveTimeline({ steps }: { steps: StepData[] }) {
   const inView = useInView(ref, { once: true, amount: 0.3 });
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative my-auto">
 
       {/* top-10 = radius of the circles, so the wave runs through their centres. Revealed left to right with a clip:
           pathLength is wrong on a stretched SVG with a non-scaling stroke (the line stops short of the circle). */}
@@ -195,12 +195,12 @@ export default function ProcessSection() {
   return (
     <section
       id="process"
-      className={`relative bg-cream overflow-hidden min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(4rem,8svh,7rem)] lg:py-[clamp(2.5rem,6svh,4.5rem)]`}
+      className={`relative bg-cream overflow-hidden ${SECTION_FRAME}`}
     >
-      <div className="relative w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 lg:px-3 xl:px-10">
+      <div className="relative flex-1 flex flex-col w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 lg:px-3 xl:px-10">
 
         {/* Laptop + desktop (lg+): centred header, wave of steps */}
-        <div className="hidden lg:block">
+        <div className="hidden lg:flex flex-1 flex-col">
           <div className="mb-[clamp(1.5rem,5svh,3.5rem)]">
             <SectionHeader motif="process" eyebrow={t('title')} title={t('subtitle')} />
           </div>

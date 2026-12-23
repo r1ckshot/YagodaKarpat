@@ -2,10 +2,9 @@
 
 import { useRef, useEffect, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown } from 'lucide-react';
 import { isSeasonOpen } from '@/config/season';
 import { entrance } from '@/lib/animations';
-import HeroLogo from '@/components/ui/HeroLogo';
+import { PAGE_WIDTH, PAGE_SIDES } from '@/lib/layout';
 import IntroSplash from '@/components/sections/IntroSplash';
 
 const ACCENT_WORDS = new Set(['лохина', 'blueberries']);
@@ -75,15 +74,14 @@ function useSeasonOpen(): boolean | null {
 }
 
 // Entrance timeline, seconds: [first visit (after the cream splash), refresh].
-// The logo layers have their own timings in HeroLogo (assembled by ~2.25 s, flight
-// 2.35-3.1 s); the splash cream dissolves at 2.5-3.9 s (globals.css).
+// The splash logo has its own timings in HeroLogo (assembled by ~2.25 s) and dissolves
+// together with the cream at 2.5-3.9 s (globals.css).
 const T = {
-  tagline:   [3.0,  0.3 ],  // + per-word stagger below
-  underline: [3.7,  0.9 ],
-  subtitle:  [3.4,  0.55],
-  badge:     [3.6,  0.65],
-  cta:       [3.8,  0.75],
-  scroll:    [4.1,  1.0 ],
+  tagline:   [3.0,  0.1 ],  // + per-word stagger below
+  underline: [3.7,  0.7 ],
+  subtitle:  [3.4,  0.35],
+  badge:     [3.6,  0.45],
+  cta:       [3.8,  0.55],
 } as const;
 const WORD_STAGGER = [0.06, 0.04] as const;
 
@@ -93,8 +91,12 @@ const INTRO_VIDEO_START = 2.4;
 // Matches the dark layer's duration-[1500ms] below.
 const FADE_SECONDS = 1.5;
 
+const BUTTON =
+  'inline-flex items-center px-6 [@media_(max-width:380px)]:px-5 sm:px-8 py-3.5 rounded-full border font-body text-[1.0625rem] sm:text-lg font-semibold whitespace-nowrap transition-colors duration-200';
+
 export default function HeroSection() {
   const t = useTranslations('hero');
+  const tContact = useTranslations('contact');
   const words = t('tagline').split(' ');
 
   const portraitVideoRef   = useRef<HTMLVideoElement>(null);
@@ -192,18 +194,18 @@ export default function HeroSection() {
           <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v3.webp" alt=""
             className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
         </picture>
-        {/* Soft blueberry glow behind the text block so it stays readable over bright shots */}
-        <div aria-hidden="true"
-          className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_40%_32%_at_50%_64%,color-mix(in_srgb,var(--color-blueberry)_40%,transparent),transparent)]" />
         {/* Lights-off between loops: fades in when the video ends, out after the restart */}
         <div ref={fadeRef} aria-hidden="true"
           className="absolute inset-0 bg-dark opacity-0 pointer-events-none transition-opacity duration-[1500ms] ease-in-out" />
       </div>
 
-      {/* Gradient overlay — shared */}
-      <div className="absolute inset-0 bg-gradient-to-b from-dark/60 via-dark/40 to-dark/85" />
-      {/* Extra overlay — mobile portrait only, slightly darker */}
-      <div className="absolute inset-0 bg-dark/25 md:hidden" />
+      {/* Shade under the text only, the rest of the picture stays open: a strip under the menu bar, then the
+          lower part (tall screens) or the lower left corner (wide screens) */}
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-dark/90 via-dark/55 via-9% to-transparent to-22%" />
+      <div aria-hidden="true" className="absolute inset-0 landscape:hidden bg-linear-to-t from-dark/90 from-20% via-dark/60 via-45% to-transparent to-70%" />
+      <div aria-hidden="true" className="absolute inset-0 portrait:hidden bg-[radial-gradient(ellipse_75%_95%_at_0%_100%,color-mix(in_srgb,var(--color-dark)_92%,transparent)_25%,color-mix(in_srgb,var(--color-dark)_60%,transparent)_60%,transparent)]" />
+      {/* Phones held sideways: the text takes half of the picture, so the shade does too */}
+      <div aria-hidden="true" className="absolute inset-0 hidden [@media_(orientation:landscape)_and_(max-height:480px)]:block bg-linear-to-r from-dark/70 via-dark/50 via-50% to-transparent to-85%" />
 
       {/* First-visit cream splash — above the video, below the content */}
       <IntroSplash />
@@ -211,28 +213,13 @@ export default function HeroSection() {
       {/* Visible area (svh) — above the cream splash */}
       <div className="relative z-10 h-[100svh] flex flex-col">
 
-      {/* Navbar spacer — small phones portrait (<640px) and all phones in landscape (<1024px) */}
-      <div className="flex-none h-16 sm:h-0 [@media_(orientation:landscape)_and_(max-width:1023px)]:h-16" aria-hidden="true" />
-
-      {/* Main content — fills available height, centres children */}
+      {/* Text block in the lower left corner */}
       <div
-        className="relative flex-1 flex flex-col items-center justify-center text-center w-full max-w-5xl mx-auto"
-        style={{
-          paddingLeft:  'max(1.5rem, env(safe-area-inset-left, 0px))',
-          paddingRight: 'max(1.5rem, env(safe-area-inset-right, 0px))',
-        }}
+        className={`${PAGE_WIDTH} ${PAGE_SIDES} flex-1 flex flex-col items-start justify-end pt-20 [@media_(orientation:landscape)_and_(max-height:480px)]:pt-16 pb-[clamp(1.5rem,8svh,6rem)]`}
       >
 
-        {/* Logo — fluid width capped by both vw and svh so it never overflows short viewports.
-            On the first visit it assembles at the screen centre over the cream splash, then flies here. */}
-        <HeroLogo
-          overVideo
-          fly
-          className="flex w-[clamp(18rem,13rem_+_25vw,26rem)] max-w-[min(85vw,50svh)] [@media_(min-height:680px)]:max-w-[85vw] mb-[clamp(0.5rem,1.5svh,1.25rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:hidden"
-        />
-
         {/* Tagline */}
-        <h1 className="font-heading text-[clamp(2.375rem,1.775rem_+_2.475vw,3.75rem)] [@media_(max-width:380px)]:text-[1.625rem] text-cream leading-tight mb-[clamp(0.375rem,1svh,0.75rem)] lg:whitespace-nowrap">
+        <h1 className="font-heading max-w-[11em] text-[clamp(2.375rem,1.3rem_+_2.9vw,4.5rem)] [@media_(max-width:380px)]:text-[2.125rem] [@media_(orientation:landscape)_and_(max-height:480px)]:text-[2.25rem] text-cream leading-tight mb-[clamp(0.5rem,1.5svh,1rem)]">
           {words.map((word, i) => {
             const isAccent = ACCENT_WORDS.has(word.toLowerCase());
             const wordStyle = entrance(
@@ -275,7 +262,7 @@ export default function HeroSection() {
 
         {/* Subtitle */}
         <p
-          className="yk-in font-body text-[clamp(1.25rem,1.1rem_+_0.9vw,1.75rem)] text-cream/80 mb-[clamp(0.375rem,1svh,0.75rem)]"
+          className="yk-in font-body text-[clamp(1.25rem,1.1rem_+_0.9vw,1.75rem)] max-sm:text-[min(5.1vw,1.25rem)] text-cream/90 mb-[clamp(0.375rem,1svh,0.75rem)]"
           style={entrance(T.subtitle[0], T.subtitle[1])}
         >
           {t('subtitle')}
@@ -285,41 +272,28 @@ export default function HeroSection() {
         <div className="yk-in flex items-center gap-2.5 min-h-7 mb-[clamp(0.75rem,2.5svh,1.75rem)]" style={entrance(T.badge[0], T.badge[1])}>
           {seasonOpen !== null && (
             <>
-              <span className="relative flex h-3.5 w-3.5">
-                <span className={`animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full opacity-75 ${seasonOpen ? 'bg-forest' : 'bg-berry'}`} />
-                <span className={`relative inline-flex rounded-full h-3.5 w-3.5 ${seasonOpen ? 'bg-forest' : 'bg-berry'}`} />
+              <span aria-hidden="true" className="relative flex size-2.5">
+                {seasonOpen && <span className="animate-ping motion-reduce:animate-none absolute inline-flex size-full rounded-full opacity-75 bg-forest" />}
+                <span className={`relative inline-flex rounded-full size-2.5 ${seasonOpen ? 'bg-forest' : 'bg-blueberry-light'}`} />
               </span>
-              <span className="font-body text-base sm:text-lg xl:text-xl text-cream/80 tracking-wide">
+              <span className="font-body text-[1.0625rem] sm:text-lg xl:text-xl text-cream/90">
                 {seasonOpen ? t('seasonOpen') : t('seasonClosed')}
               </span>
             </>
           )}
         </div>
 
-        {/* CTA */}
-        <div className="yk-in relative" style={entrance(T.cta[0], T.cta[1])}>
-          <span className="absolute inset-0 rounded-full bg-forest-deep animate-cta-pulse motion-reduce:hidden" />
-          <a
-            href="#about"
-            className="relative inline-flex items-center gap-2 px-8 py-3.5 bg-forest-deep text-cream font-body font-semibold rounded-full hover:bg-forest/80 transition-colors duration-200"
-          >
+        {/* Buttons */}
+        <div className="yk-in flex flex-wrap gap-3 sm:gap-3.5" style={entrance(T.cta[0], T.cta[1])}>
+          <a href="#about" className={`${BUTTON} bg-cream border-cream text-dark hover:bg-cream/85`}>
             {t('cta')}
+          </a>
+          <a href="#contact" className={`${BUTTON} border-cream/55 text-cream hover:bg-cream/10 hover:border-cream`}>
+            {tContact('title')}
           </a>
         </div>
 
       </div>
-
-      {/* Scroll indicator — absolute so it never pushes content up */}
-      <a
-        href="#about"
-        className="yk-in absolute bottom-[clamp(1rem,2svh,2rem)] left-0 right-0 z-10 flex justify-center [@media_(max-height:720px)]:hidden"
-        style={entrance(T.scroll[0], T.scroll[1], 'yk-fade')}
-        aria-label="Scroll down"
-      >
-        <div className="animate-bounce motion-reduce:animate-none">
-          <ChevronDown className="text-cream/40 hover:text-cream/70 transition-colors duration-200" size={28} />
-        </div>
-      </a>
 
       </div>
 

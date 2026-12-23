@@ -12,7 +12,7 @@ import SectionHeader from '@/components/ui/SectionHeader';
 import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import { BODY_TEXT, ITEM_TITLE } from '@/lib/typography';
-import { SECTION_SPACE } from '@/lib/layout';
+import { SECTION_FRAME } from '@/lib/layout';
 
 import dukeImg     from '../../../public/images/varieties/duke.webp';
 import chandlerImg from '../../../public/images/varieties/chandler.webp';
@@ -60,9 +60,9 @@ export default function VarietiesSection() {
   return (
     <section
       id="varieties"
-      className={`relative bg-dark min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(2.5rem,6svh,4.5rem)]`}
+      className={`relative bg-dark ${SECTION_FRAME}`}
     >
-      <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
+      <div className="flex-1 flex flex-col w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
         <div className="mb-[clamp(1.75rem,4svh,2.5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
           <SectionHeader
             motif="varieties"
@@ -75,7 +75,7 @@ export default function VarietiesSection() {
         </div>
 
         {/* One reveal for the whole list: per-slide reveals would keep the peeking phone slide hidden */}
-        <SectionReveal delay={0.15}>
+        <SectionReveal delay={0.15} className="md:mt-auto">
         <ol
           ref={listRef}
           onScroll={onSwipe}
@@ -96,7 +96,7 @@ export default function VarietiesSection() {
                     type="button"
                     onClick={() => setOpen(i)}
                     aria-label={`${t('openPhoto')}: ${t(`${key}.name`)}`}
-                    className={`group relative block w-full overflow-hidden rounded-3xl cursor-zoom-in aspect-square md:aspect-[4/5] md:w-auto md:h-[clamp(16rem,min(58svh,55vw),46rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:h-[72svh] ${ring}`}
+                    className={`group relative block w-full overflow-hidden rounded-3xl cursor-zoom-in aspect-square md:aspect-[4/5] md:w-auto md:h-[clamp(16rem,min(56svh,55vw),46rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:h-[72svh] ${ring}`}
                   >
                     <Image
                       src={image}
@@ -155,7 +155,7 @@ export default function VarietiesSection() {
         </div>
 
         {/* Carousel controls (md+): arrows loop around, names jump to a variety */}
-        <div className="hidden md:flex justify-center items-center gap-6 lg:gap-8 mt-[clamp(1.25rem,3.5svh,2.5rem)]">
+        <div className="hidden md:flex justify-center items-center gap-6 lg:gap-8 mt-[clamp(1.25rem,3.5svh,2.5rem)] mb-auto">
           <ArrowButton direction="prev" label={t('prev')} onClick={() => go(-1)} />
           <div role="group" aria-label={t('choose')} className="flex items-center gap-6 lg:gap-8">
             {VARIETIES.map(({ key }, i) => (

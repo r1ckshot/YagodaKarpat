@@ -1,6 +1,5 @@
 // Shared section heading: a small drawing + uppercase eyebrow, then a large serif title.
-// `align="center"` puts the drawing on both sides of the eyebrow. Ornament props (icon, ornamentSrc, accentColor,
-// ornamentLarge, reversedOrnaments, iconRowClassName) are still accepted while the old sections migrate; ignored.
+// `align="center"` puts the drawing on both sides of the eyebrow.
 
 import { SectionMotif, type Motif } from '@/components/ui/LineArt';
 import SectionReveal from '@/components/ui/SectionReveal';
@@ -22,18 +21,12 @@ interface SectionHeaderProps {
   eyebrow: string;
   title: string;
   align?: 'start' | 'center';
-  icon?: React.ReactNode;
-  ornamentSrc?: string;
-  accentColor?: 'forest' | 'berry';
   titleColor?: 'cream' | 'dark';
-  ornamentLarge?: boolean;
-  reversedOrnaments?: boolean;
   eyebrowRowClassName?: string;
   /** Replaces the default title margin-bottom. */
   titleMarginClassName?: string;
   /** Appended alongside the title margin. */
   titleClassName?: string;
-  iconRowClassName?: string;
 }
 
 export default function SectionHeader({

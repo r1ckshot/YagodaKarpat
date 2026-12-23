@@ -36,18 +36,11 @@ html.yk-enter .yk-in {
 html.yk-intro .yk-in { animation-delay: var(--yk-di, 0s); }
 html.yk-enter .yk-in { animation-delay: var(--yk-de, 0s); }
 
-/* Cream splash layer inside the hero: only on the first visit, dissolves while the
-   assembled logo flies from the screen centre into its hero slot. */
+/* Cream splash layer inside the hero: only on the first visit, dissolves together with its logo. */
 .yk-cream { display: none; }
 html.yk-intro .yk-cream {
   display: flex;
   animation: yk-fade-out 1.4s cubic-bezier(0.4, 0, 0.2, 1) 2.5s both;
-}
-
-/* The centre offset comes from flyScript (splashState.ts), measured before first paint.
-   Without it the logo just settles from a slightly larger scale in place. */
-html.yk-intro .yk-fly {
-  animation: yk-fly 0.75s cubic-bezier(0.65, 0, 0.35, 1) 2.35s both;
 }
 
 @keyframes yk-fade     { from { opacity: 0; } }
@@ -56,7 +49,6 @@ html.yk-intro .yk-fly {
 @keyframes yk-wave     { from { opacity: 0; transform: scaleX(0); } }
 @keyframes yk-draw     { from { stroke-dashoffset: 1; } }
 @keyframes yk-fade-out { to   { opacity: 0; visibility: hidden; } }
-@keyframes yk-fly      { from { transform: translateY(var(--yk-fly-y, 0px)) scale(1.1); } }
 
 /* ── Scroll reveal ─────────────────────────────────────────────────────────
    SectionReveal sets data-shown: "in" (scrolled into view, animate) or "now"
@@ -77,14 +69,4 @@ body {
   font-family: var(--font-body);
   background-color: var(--color-dark);
   color: var(--color-dark);
-}
-
-@keyframes cta-pulse {
-  0%   { transform: scale(1);   opacity: 0; }
-  10%  { opacity: 0.5; }
-  100% { transform: scale(1.6); opacity: 0; }
-}
-
-.animate-cta-pulse {
-  animation: cta-pulse 2.5s ease-out infinite;
 }

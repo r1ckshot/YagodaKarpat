@@ -12,7 +12,7 @@ import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import { BODY_TEXT } from '@/lib/typography';
 import { LIGHTBOX_SIZES, prefetchImages } from '@/lib/prefetchImages';
-import { SECTION_SPACE } from '@/lib/layout';
+import { SECTION_FRAME } from '@/lib/layout';
 
 import bloomImg   from '../../../public/images/gallery/blueberry-blooming.webp';
 import berriesImg from '../../../public/images/gallery/ripe-berries.webp';
@@ -95,7 +95,7 @@ export default function GallerySection() {
     <section
       ref={sectionRef}
       id="gallery"
-      className={`relative bg-dark min-h-[100svh] flex flex-col justify-center ${SECTION_SPACE} md:py-[clamp(2.5rem,6svh,4.5rem)]`}
+      className={`relative bg-dark ${SECTION_FRAME}`}
     >
       <div className="w-full px-6 md:px-10 mb-[clamp(1.75rem,4svh,2.5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
         <SectionHeader
@@ -107,12 +107,12 @@ export default function GallerySection() {
         />
       </div>
 
-      <SectionReveal delay={0.15}>
+      <SectionReveal delay={0.15} className="md:mt-auto">
         {/* py-2: room for the focus ring, which the scroller would clip */}
         <ol
           ref={listRef}
           onScroll={syncStrip}
-          className="relative flex gap-4 md:gap-6 py-2 -my-2 px-[12%] md:[--photo-h:clamp(14rem,min(54svh,70vw),44rem)] md:px-[calc(50%_-_var(--photo-h)*0.375)] overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative flex gap-4 md:gap-6 py-2 -my-2 px-[12%] md:[--photo-h:clamp(14rem,min(51svh,70vw),44rem)] md:px-[calc(50%_-_var(--photo-h)*0.375)] overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {PHOTOS.map(({ key, image }, i) => (
             <li key={key} className="shrink-0 w-full md:w-auto snap-center">
@@ -140,7 +140,7 @@ export default function GallerySection() {
         </ol>
       </SectionReveal>
 
-      <div className="flex justify-center items-center gap-5 mt-5 md:mt-[clamp(1rem,2.5svh,2rem)]">
+      <div className="flex justify-center items-center gap-5 mt-5 md:mt-[clamp(1rem,2.5svh,2rem)] md:mb-auto">
         <ArrowButton direction="prev" label={t('prev')} onClick={() => goTo(active - 1)} disabled={active === 0} className="max-md:hidden" />
         <div role="group" aria-label={t('choose')} className="flex gap-1">
           {PHOTOS.map(({ key }, i) => (
