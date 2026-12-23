@@ -6,7 +6,6 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { routing } from '@/i18n/routing';
 import './globals.css';
 import PageTransition from '@/components/ui/PageTransition';
-import ScrollToTop from '@/components/ui/ScrollToTop';
 import { introScript } from '@/lib/splashState';
 
 const playfair = Playfair_Display({
@@ -130,7 +129,6 @@ export default function RootLayout({
           <MotionConfig reducedMotion="user">
             {/* Lives in root layout — never remounts on locale change */}
             <PageTransition />
-            <ScrollToTop />
             {children}
           </MotionConfig>
         </LazyMotion>

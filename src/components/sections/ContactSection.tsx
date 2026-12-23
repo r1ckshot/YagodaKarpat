@@ -26,7 +26,6 @@ const SOCIAL = [
 ];
 
 const LABEL = 'font-body text-sm sm:text-base uppercase tracking-[0.3em] font-semibold text-blueberry';
-const PHOTO_ALT = 'Запрошуємо — Прикарпаття чекає на вас';
 
 export default function ContactSection() {
   const t = useTranslations('contact');
@@ -104,11 +103,11 @@ export default function ContactSection() {
             <button
               onClick={() => setLightboxOpen(true)}
               className="group relative block w-full overflow-hidden rounded-3xl cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blueberry"
-              aria-label="Відкрити фото"
+              aria-label={t('openPhoto')}
             >
               <Image
                 src={storksImg}
-                alt={PHOTO_ALT}
+                alt={t('photoAlt')}
                 width={640} height={480}
                 placeholder="blur"
                 className="w-full h-auto aspect-[16/9] lg:aspect-auto lg:h-[clamp(18rem,60svh,40rem)] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
@@ -125,7 +124,7 @@ export default function ContactSection() {
       <AnimatePresence>
         {lightboxOpen && (
           <Lightbox onClose={() => setLightboxOpen(false)}>
-            <LightboxImage src={storksImg} alt={PHOTO_ALT} />
+            <LightboxImage src={storksImg} alt={t('photoAlt')} />
           </Lightbox>
         )}
       </AnimatePresence>

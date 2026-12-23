@@ -1,6 +1,7 @@
 'use client';
 
 import { m, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { ArrowUp } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
 
@@ -13,7 +14,8 @@ const isWanted = (y: number, goingDown: boolean) =>
   !goingDown && y > SHOW_AFTER_PX && y + window.innerHeight < document.documentElement.scrollHeight - PAGE_END_PX;
 
 export default function ScrollToTop() {
-  const visible = useScrollPosition(isWanted);
+  const t = useTranslations('nav');
+  const visible =useScrollPosition(isWanted);
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -26,7 +28,7 @@ export default function ScrollToTop() {
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.3, ease: [0.33, 1, 0.68, 1] }}
           onClick={scrollToTop}
-          aria-label="Scroll to top"
+          aria-label={t('toTop')}
           className="fixed z-40 size-12 rounded-full border border-cream/40 bg-dark/60 text-cream flex items-center justify-center hover:bg-dark/85 transition-colors duration-200"
           style={{
             bottom: 'max(1rem, env(safe-area-inset-bottom, 0px))',
