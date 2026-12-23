@@ -4,8 +4,9 @@ import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { AnimatePresence } from 'framer-motion';
-import { PiArrowLeftLight, PiArrowRightLight, PiArrowsOutSimpleLight } from 'react-icons/pi';
+import { PiArrowsOutSimpleLight } from 'react-icons/pi';
 
+import ArrowButton from '@/components/ui/ArrowButton';
 import SectionReveal from '@/components/ui/SectionReveal';
 import SectionHeader from '@/components/ui/SectionHeader';
 import Lightbox from '@/components/ui/Lightbox';
@@ -54,7 +55,6 @@ export default function VarietiesSection() {
   };
 
   const ring = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-4 focus-visible:ring-offset-dark';
-  const arrowClass = `size-12 shrink-0 rounded-full border border-cream/40 text-cream flex items-center justify-center transition-colors duration-200 hover:bg-cream hover:text-dark ${ring}`;
 
   return (
     <section
@@ -155,9 +155,7 @@ export default function VarietiesSection() {
 
         {/* Carousel controls (md+): arrows loop around, names jump to a variety */}
         <div className="hidden md:flex justify-center items-center gap-6 lg:gap-8 mt-[clamp(1.25rem,3.5svh,2.5rem)]">
-          <button type="button" onClick={() => go(-1)} aria-label={t('prev')} className={arrowClass}>
-            <PiArrowLeftLight size={22} />
-          </button>
+          <ArrowButton direction="prev" label={t('prev')} onClick={() => go(-1)} />
           <div role="group" aria-label={t('choose')} className="flex items-center gap-6 lg:gap-8">
             {VARIETIES.map(({ key }, i) => (
               <button
@@ -171,9 +169,7 @@ export default function VarietiesSection() {
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => go(1)} aria-label={t('next')} className={arrowClass}>
-            <PiArrowRightLight size={22} />
-          </button>
+          <ArrowButton direction="next" label={t('next')} onClick={() => go(1)} />
         </div>
       </div>
 

@@ -1,7 +1,9 @@
 'use client';
 
 import { m } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { X } from 'lucide-react';
+import ArrowButton from '@/components/ui/ArrowButton';
 import { EASING } from '@/lib/animations';
 
 interface LightboxProps {
@@ -25,6 +27,7 @@ export default function Lightbox({
   hasPrev = true,
   hasNext = true,
 }: LightboxProps) {
+  const t = useTranslations('gallery');
   return (
     <m.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -51,22 +54,12 @@ export default function Lightbox({
       </m.div>
 
       {onPrev && hasPrev && (
-        <button onClick={e => { e.stopPropagation(); onPrev(); }}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full
-                     bg-dark/65 backdrop-blur-sm border border-cream/20
-                     flex items-center justify-center text-cream/75
-                     hover:text-cream hover:bg-dark/85 transition-colors"
-          aria-label="Попереднє фото"
-        ><ChevronLeft size={22} /></button>
+        <ArrowButton direction="prev" label={t('prev')} onClick={e => { e.stopPropagation(); onPrev(); }}
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-10" />
       )}
       {onNext && hasNext && (
-        <button onClick={e => { e.stopPropagation(); onNext(); }}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full
-                     bg-dark/65 backdrop-blur-sm border border-cream/20
-                     flex items-center justify-center text-cream/75
-                     hover:text-cream hover:bg-dark/85 transition-colors"
-          aria-label="Наступне фото"
-        ><ChevronRight size={22} /></button>
+        <ArrowButton direction="next" label={t('next')} onClick={e => { e.stopPropagation(); onNext(); }}
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-10" />
       )}
     </m.div>
   );

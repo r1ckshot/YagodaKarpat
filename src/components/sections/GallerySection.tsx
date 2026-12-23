@@ -1,360 +1,174 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { m, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { BsFillCameraFill } from 'react-icons/bs';
+import { AnimatePresence } from 'framer-motion';
 
+import ArrowButton from '@/components/ui/ArrowButton';
 import SectionReveal from '@/components/ui/SectionReveal';
 import SectionHeader from '@/components/ui/SectionHeader';
 import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
-import { type StaticImageData } from 'next/image';
+import { BODY_TEXT } from '@/lib/typography';
 import { LIGHTBOX_SIZES, prefetchImages } from '@/lib/prefetchImages';
 
-import blueberryCollageImg  from '../../../public/images/gallery/blueberry-collage.webp';
-import blueberryBloomingImg from '../../../public/images/gallery/blueberry-blooming.webp';
-import kidGatheringImg      from '../../../public/images/gallery/kid-gathering.webp';
-import blueberryAutumnImg   from '../../../public/images/gallery/blueberry-autumn.webp';
-import beginningCollageImg  from '../../../public/images/gallery/beginning-collage.webp';
+import bloomImg   from '../../../public/images/gallery/blueberry-blooming.webp';
+import berriesImg from '../../../public/images/gallery/ripe-berries.webp';
+import harvestImg from '../../../public/images/gallery/harvest-hand.webp';
+import helpersImg from '../../../public/images/gallery/kid-gathering.webp';
+import autumnImg  from '../../../public/images/gallery/blueberry-autumn.webp';
 
-// ── Photos ─────────────────────────────────────────────────────────────────────
-const PHOTOS: { src: StaticImageData; alt: string }[] = [
-  { src: blueberryCollageImg,  alt: 'Спіла лохина — колаж'           },
-  { src: blueberryBloomingImg, alt: 'Цвітіння лохини навесні'        },
-  { src: kidGatheringImg,      alt: 'Дитина збирає ягоди'            },
-  { src: blueberryAutumnImg,   alt: 'Поле лохини восени'             },
-  { src: beginningCollageImg,  alt: 'Початок — висадка перших кущів' },
-];
-
-// `sizes` of the cards in each layout, shared with the prefetch below
-const FAN_SIZES = '(min-width: 1024px) 20vw';
-const CAROUSEL_SIZES = '90vw';
-
-// ── Desktop: fan / card-pyramid spread ────────────────────────────────────────
-//
-//  5 cards fanned like a poker hand held up to the light.
-//  Centre card (idx 2): 0° rotation, highest z — clearly "on top".
-//  Adjacent pairs tilt ±5° / ±10°, stepping 10 rem apart.
-//
-//  WHY Framer Motion for ALL transforms (x, rotate) and not style.transform:
-//  When whileHover adds y/scale it would REPLACE a CSS style.transform entirely,
-//  causing cards to jump to wrong positions. FM motion values compose correctly:
-//  final transform = translateX(x) translateY(y) scale() rotate()
-//
-const CARD_W   = '20rem';
-const CARD_H   = '27rem';
-const STEP_REM = 14;   // step ≈ 70% of card width for natural fan spread
-const HOVER_Z  = 20;
-
-// Horizontal offset: left: 50% + translateX(calc(-50% + stepMult * STEP_REM rem))
-// → element is centred at (container 50% + stepMult * STEP_REM rem)
-const FAN_ITEMS = [
-  { photoIdx: 0, stepMult: -2, rotateDeg: -10, baseZ: 1  },
-  { photoIdx: 1, stepMult: -1, rotateDeg:  -5, baseZ: 3  },
-  { photoIdx: 2, stepMult:  0, rotateDeg:   0, baseZ: 10 },
-  { photoIdx: 3, stepMult:  1, rotateDeg:   5, baseZ: 3  },
-  { photoIdx: 4, stepMult:  2, rotateDeg:  10, baseZ: 1  },
+const PHOTOS = [
+  { key: 'bloom',   image: bloomImg },
+  { key: 'berries', image: berriesImg },
+  { key: 'harvest', image: harvestImg },
+  { key: 'helpers', image: helpersImg },
+  { key: 'autumn',  image: autumnImg },
 ] as const;
 
-// Asymmetric timing: fast hover-in (200ms), slower hover-out (350ms)
-// boxShadow lives here (not in animate) so hover doesn't re-evaluate animate for all 5 cards
-const cardHoverVariants = {
-  rest:  { y: 0,   scale: 1,    boxShadow: '0  8px 40px 2px rgba(248,245,240,0.18)', transition: { duration: 0.35, ease: [0.4, 0, 1,   1] as const } },
-  hover: { y: -14, scale: 1.03, boxShadow: '0 20px 64px 6px rgba(248,245,240,0.40)', transition: { duration: 0.2,  ease: [0,   0, 0.2, 1] as const } },
-};
+const SOURCES = PHOTOS.map(p => p.image);
+const LAST = PHOTOS.length - 1;
 
-function FanGrid({ onOpen }: { onOpen: (i: number) => void }) {
-  const [hovered, setHovered] = useState<number | null>(null);
+// `sizes` of the strip photos, shared with the prefetch below
+const STRIP_SIZES = '(max-width: 767px) 76vw, 42vh';
 
-  return (
-    <div className="relative overflow-visible" style={{ height: CARD_H }}>
-      {FAN_ITEMS.map(({ photoIdx, stepMult, rotateDeg, baseZ }) => {
-        const isHov = hovered === photoIdx;
-        const offsetX = `calc(-50% + ${stepMult * STEP_REM}rem)`;
+// How far the strip can scroll. Photo i is centred at i / LAST of this range.
+const scrollRange = (el: HTMLOListElement) => el.scrollWidth - el.clientWidth;
 
-        return (
-          <m.button
-            key={photoIdx}
-            onClick={() => onOpen(photoIdx)}
-            onHoverStart={() => setHovered(photoIdx)}
-            onHoverEnd={() => setHovered(null)}
-            className="group absolute overflow-hidden rounded-2xl cursor-zoom-in
-                       focus:outline-none focus-visible:ring-2 focus-visible:ring-cream/60"
-            style={{
-              width:  CARD_W,
-              height: CARD_H,
-              left:   '50%',
-              top:    0,
-              zIndex: isHov ? HOVER_Z : baseZ,
-            }}
-            // x + rotate set once on mount; y + scale + boxShadow handled by variant
-            initial={false}
-            animate={{ x: offsetX, rotate: rotateDeg }}
-            variants={cardHoverVariants}
-            whileHover="hover"
-            aria-label={PHOTOS[photoIdx].alt}
-          >
-            <Image
-              src={PHOTOS[photoIdx].src}
-              alt={PHOTOS[photoIdx].alt}
-              fill
-              placeholder="blur"
-              className="object-cover transition-transform duration-700 ease-out
-                         group-hover:scale-[1.04]"
-              sizes={FAN_SIZES}
-            />
-            {/* subtle dark tint on hover */}
-            <div className="absolute inset-0 bg-dark/0 group-hover:bg-dark/8
-                            transition-colors duration-300 rounded-2xl" />
-          </m.button>
-        );
-      })}
-    </div>
-  );
-}
-
-// ── Mobile: book-flip card + always-visible side arrows + counter ─────────────
-//
-//  • Arrows always on image sides, always visible — no opacity-0 at boundaries
-//  • Infinite loop: last → first, first → last
-//  • Counter "2 з 5" below for users who may not notice dots
-//  • Book-flip: rotateY with full perspective — direction determines which side
-//
-// Rotate 65° (not 90°) so the flip reads as page-turn without becoming invisible
-const bookVariants = {
-  enter: (dir: number) => ({
-    rotateY: dir > 0 ? 65 : -65,
-    opacity: 0,
-    scale:   0.92,
-  }),
-  center: {
-    rotateY: 0,
-    opacity: 1,
-    scale:   1,
-    transition: { duration: 0.32, ease: [0.4, 0, 0.2, 1] as [number,number,number,number] },
-  },
-  exit: (dir: number) => ({
-    rotateY: dir > 0 ? -65 : 65,
-    opacity: 0,
-    scale:   0.92,
-    transition: { duration: 0.2, ease: [0.4, 0, 1, 1] as [number,number,number,number] },
-  }),
-};
-
-function MobileGallery({
-  active, direction, onPrev, onNext, onOpen,
-}: {
-  active: number; direction: number;
-  onPrev: () => void; onNext: () => void;
-  onOpen: (i: number) => void;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-4">
-
-      {/* Card + side arrows — arrows always visible, infinite loop */}
-      <div className="relative w-full" style={{ perspective: 1200 }}>
-
-        <AnimatePresence initial={false} custom={direction} mode="wait">
-          <m.button
-            key={active}
-            custom={direction}
-            variants={bookVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden
-                       cursor-zoom-in focus:outline-none block"
-            style={{ transformStyle: 'preserve-3d' }}
-            onClick={() => onOpen(active)}
-            aria-label={PHOTOS[active].alt}
-          >
-            <Image src={PHOTOS[active].src} alt={PHOTOS[active].alt} fill
-              placeholder="blur" className="object-cover" sizes={CAROUSEL_SIZES} />
-          </m.button>
-        </AnimatePresence>
-
-        {/* Side arrows — always visible, always tappable (infinite loop) */}
-        <button
-          onClick={onPrev}
-          aria-label="Попереднє фото"
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-10
-                     w-12 h-12 rounded-full bg-dark/70 backdrop-blur-sm border border-cream/20
-                     flex items-center justify-center text-cream/80
-                     active:scale-95 transition-transform duration-150"
-        >
-          <ChevronLeft size={24} />
-        </button>
-        <button
-          onClick={onNext}
-          aria-label="Наступне фото"
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-10
-                     w-12 h-12 rounded-full bg-dark/70 backdrop-blur-sm border border-cream/20
-                     flex items-center justify-center text-cream/80
-                     active:scale-95 transition-transform duration-150"
-        >
-          <ChevronRight size={24} />
-        </button>
-
-      </div>
-
-      {/* Counter + dots — sized like step numbers in ProcessSection */}
-      <div className="flex flex-col items-center gap-3">
-        {/* Current number large, total smaller — like "01 / 05" in editorial design */}
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-heading text-3xl leading-none text-cream/70">
-            {String(active + 1).padStart(2, '0')}
-          </span>
-          <span className="font-body text-base text-cream/50">/</span>
-          <span className="font-heading text-xl leading-none text-cream/50">
-            {String(PHOTOS.length).padStart(2, '0')}
-          </span>
-        </div>
-        <div className="flex items-center gap-[6px]">
-          {Array.from({ length: PHOTOS.length }).map((_, i) => (
-            <div
-              key={i}
-              className={`rounded-full transition-all duration-300 ${
-                i === active
-                  ? 'w-5 h-[5px] bg-cream/65'
-                  : 'w-[5px] h-[5px] bg-cream/25'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-
-    </div>
-  );
-}
-
-
-// ── Section ───────────────────────────────────────────────────────────────────
+// Dark section. One native scroll-snap strip for all sizes: the active photo always stands in the middle of the
+// screen, above its dot, and the neighbours show on its sides. The strip's side padding is what lets the first and
+// the last photo reach the middle. Dots on all sizes, arrows on both sides of them on md+.
 export default function GallerySection() {
   const t = useTranslations('gallery');
-  const [active,      setActive]      = useState(0);
-  const [direction,   setDirection]   = useState(1);
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
 
-  // One screen before the gallery: fetch the cards (the carousel shows one at a time,
-  // so the rest would load on tap) and the full-screen versions.
   const sectionRef = useRef<HTMLElement>(null);
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+
+  // One screen before the gallery: fetch the strip photos and the full-screen versions
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      const sources = PHOTOS.map(p => p.src);
-      const isCarousel = carouselRef.current?.offsetParent != null; // null when CSS-hidden
-      prefetchImages(sources, isCarousel ? CAROUSEL_SIZES : FAN_SIZES);
-      prefetchImages(sources, LIGHTBOX_SIZES);
+      prefetchImages(SOURCES, STRIP_SIZES);
+      prefetchImages(SOURCES, LIGHTBOX_SIZES);
     }, { rootMargin: '100% 0px' });
     if (sectionRef.current) observer.observe(sectionRef.current);
     return () => observer.disconnect();
   }, []);
 
-  // Infinite loop — last photo wraps to first and vice versa
-  const goNext = useCallback(() => { setDirection(1);  setActive(a => (a + 1) % PHOTOS.length); }, []);
-  const goPrev = useCallback(() => { setDirection(-1); setActive(a => (a - 1 + PHOTOS.length) % PHOTOS.length); }, []);
-  const lbPrev = useCallback(() => setLightboxIdx(i => (i !== null && i > 0) ? i - 1 : i), []);
-  const lbNext = useCallback(() => setLightboxIdx(i => (i !== null && i < PHOTOS.length - 1) ? i + 1 : i), []);
+  const syncStrip = () => {
+    const el = listRef.current;
+    if (!el) return;
+    setActive(Math.round((el.scrollLeft / scrollRange(el)) * LAST));
+  };
+
+  // Fires once on observe, then on every resize
+  useEffect(() => {
+    const observer = new ResizeObserver(syncStrip);
+    if (listRef.current) observer.observe(listRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
+    if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (lightboxIdx !== null) {
-        if (e.key === 'ArrowRight') lbNext();
-        if (e.key === 'ArrowLeft')  lbPrev();
-        if (e.key === 'Escape')     setLightboxIdx(null);
-      } else {
-        if (e.key === 'ArrowRight') goNext();
-        if (e.key === 'ArrowLeft')  goPrev();
-      }
+      if (e.key === 'ArrowRight') setOpen(Math.min(LAST, open + 1));
+      if (e.key === 'ArrowLeft')  setOpen(Math.max(0, open - 1));
+      if (e.key === 'Escape')     setOpen(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goNext, goPrev, lbNext, lbPrev, lightboxIdx]);
+  }, [open]);
+
+  const goTo = (i: number) => {
+    const el = listRef.current;
+    if (el) el.scrollTo({ left: (i / LAST) * scrollRange(el), behavior: 'smooth' });
+  };
+
+  const ring = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-4 focus-visible:ring-offset-dark';
 
   return (
     <section
       ref={sectionRef}
       id="gallery"
-      className="relative bg-dark min-h-[100svh] flex flex-col justify-center [overflow-x:clip]
-                 py-[clamp(4rem,8svh,7rem)] lg:py-[clamp(2.5rem,6svh,5rem)]
-                 [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:py-[clamp(2rem,4svh,3rem)]"
+      className="relative bg-dark min-h-[100svh] flex flex-col justify-center py-[clamp(4.5rem,11svh,8rem)] md:py-[clamp(2.5rem,6svh,4.5rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:py-14"
     >
-      <div className="max-w-6xl mx-auto px-6 w-full">
+      <div className="w-full px-6 md:px-10 mb-[clamp(1.75rem,4svh,2.5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
+        <SectionHeader
+          motif="gallery"
+          eyebrow={t('title')}
+          title={t('subtitle')}
+          titleColor="cream"
+          titleClassName="max-sm:text-[clamp(1.75rem,7.6vw,2.25rem)] max-sm:max-w-none lg:max-w-none lg:whitespace-nowrap lg:text-[clamp(2.5rem,min(3.6vw,7svh),4rem)]"
+        />
+      </div>
 
-        {/* Header */}
-        <div className="flex flex-col items-center text-center mb-[clamp(3.5rem,7svh,5rem)]
-                        [@media_(orientation:landscape)_and_(max-height:500px)]:mb-[clamp(2rem,4svh,3rem)]
-                        [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:mb-[clamp(1.5rem,3svh,2.5rem)]
-                        [@media_(orientation:landscape)_and_(max-height:380px)]:mb-2">
-          <SectionHeader
-            motif="gallery"
-            eyebrow={t('title')}
-            title={t('subtitle')}
-            icon={<BsFillCameraFill className="text-berry/65" size={24} />}
-            ornamentSrc="/images/ornaments/gallery-ornament.svg"
-            accentColor="berry"
-            titleColor="cream"
-            reversedOrnaments
-            eyebrowRowClassName="[@media_(orientation:landscape)_and_(max-height:380px)]:mb-1"
-            titleClassName="[@media_(orientation:landscape)_and_(max-height:380px)]:mb-1"
-          />
+      <SectionReveal delay={0.15}>
+        {/* py-2: room for the focus ring, which the scroller would clip */}
+        <ol
+          ref={listRef}
+          onScroll={syncStrip}
+          className="relative flex gap-4 md:gap-6 py-2 -my-2 px-[12%] md:[--photo-h:clamp(14rem,min(54svh,70vw),44rem)] md:px-[calc(50%_-_var(--photo-h)*0.375)] overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {PHOTOS.map(({ key, image }, i) => (
+            <li key={key} className="shrink-0 w-full md:w-auto snap-center">
+              <button
+                type="button"
+                onClick={() => setOpen(i)}
+                aria-label={`${t('openPhoto')}: ${t(`photos.${key}`)}`}
+                className={`group relative block w-full md:w-auto aspect-[3/4] md:h-(--photo-h) overflow-hidden rounded-3xl cursor-zoom-in ${ring}`}
+              >
+                <Image
+                  src={image}
+                  alt={t(`photos.${key}`)}
+                  fill
+                  placeholder="blur"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  sizes={STRIP_SIZES}
+                />
+              </button>
+              {/* contain: a long caption wraps instead of widening the photo's column */}
+              <p className={`${BODY_TEXT} [contain:inline-size] text-cream/90 text-center mt-[clamp(0.5rem,1.5svh,1rem)]`}>
+                {t(`photos.${key}`)}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </SectionReveal>
+
+      <div className="flex justify-center items-center gap-5 mt-5 md:mt-[clamp(1rem,2.5svh,2rem)]">
+        <ArrowButton direction="prev" label={t('prev')} onClick={() => goTo(active - 1)} disabled={active === 0} className="max-md:hidden" />
+        <div role="group" aria-label={t('choose')} className="flex gap-1">
+          {PHOTOS.map(({ key }, i) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={t(`photos.${key}`)}
+              aria-pressed={i === active}
+              className={`p-2 rounded-full ${ring}`}
+            >
+              <span className={`block h-2 rounded-full transition-all duration-300 ${i === active ? 'w-6 bg-cream' : 'w-2 bg-cream/35'}`} />
+            </button>
+          ))}
         </div>
-
-        {/* Fan: desktop lg+ OR phone landscape (<640px)
-            Scale wrapper prevents layout shift from scaled content */}
-        <div className="hidden lg:block
-                        [@media_(orientation:landscape)_and_(max-height:500px)]:block
-                        [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:block
-                        overflow-visible">
-          {/* Outer: sets layout height — landscape small 13.5rem (×0.5), landscape tablet lg 22rem (×0.8) */}
-          <div className="h-[27rem] overflow-visible
-                          [@media_(orientation:landscape)_and_(max-height:380px)]:h-[11rem]
-                          [@media_(orientation:landscape)_and_(min-height:381px)_and_(max-height:500px)]:h-[13.5rem]
-                          [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:h-[13.5rem]
-                          [@media_(orientation:landscape)_and_(min-width:1024px)_and_(max-width:1199px)]:h-[20rem]">
-            {/* Inner: scale — ≤380px 0.4, 381-500px 0.5, lg-tablet 0.74 */}
-            <div className="origin-top overflow-visible
-                            [@media_(orientation:landscape)_and_(max-height:380px)]:scale-[0.4]
-                            [@media_(orientation:landscape)_and_(min-height:381px)_and_(max-height:500px)]:scale-[0.5]
-                            [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:scale-[0.5]
-                            [@media_(orientation:landscape)_and_(min-width:1024px)_and_(max-width:1199px)]:scale-[0.74]">
-              <SectionReveal delay={0.25}>
-                <FanGrid onOpen={setLightboxIdx} />
-              </SectionReveal>
-            </div>
-          </div>
-        </div>
-
-        {/* Carousel: portrait < 1024px only */}
-        <div ref={carouselRef} className="lg:hidden
-                        [@media_(orientation:landscape)_and_(max-height:500px)]:hidden
-                        [@media_(orientation:landscape)_and_(min-height:501px)_and_(max-width:1023px)]:hidden">
-          <SectionReveal delay={0.2}>
-            <MobileGallery
-              active={active} direction={direction}
-              onPrev={goPrev} onNext={goNext} onOpen={setLightboxIdx}
-            />
-          </SectionReveal>
-        </div>
-
+        <ArrowButton direction="next" label={t('next')} onClick={() => goTo(active + 1)} disabled={active === LAST} className="max-md:hidden" />
       </div>
 
       <AnimatePresence>
-        {lightboxIdx !== null && (
+        {open !== null && (
           <Lightbox
-            onClose={() => setLightboxIdx(null)}
-            contentKey={lightboxIdx}
-            onPrev={lbPrev}
-            onNext={lbNext}
-            hasPrev={lightboxIdx > 0}
-            hasNext={lightboxIdx < PHOTOS.length - 1}
+            onClose={() => setOpen(null)}
+            contentKey={open}
+            onPrev={() => setOpen(open - 1)}
+            onNext={() => setOpen(open + 1)}
+            hasPrev={open > 0}
+            hasNext={open < LAST}
           >
-            <LightboxImage src={PHOTOS[lightboxIdx].src} alt={PHOTOS[lightboxIdx].alt} />
+            <LightboxImage src={PHOTOS[open].image} alt={t(`photos.${PHOTOS[open].key}`)} />
           </Lightbox>
         )}
       </AnimatePresence>

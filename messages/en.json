@@ -88,7 +88,18 @@
   "gallery": {
     "title": "Gallery",
     "subtitle": "Carpathian fields through the eyes of the heart",
-    "invite": "You can come and pick berries yourself — a special kind of joy. Or buy them in trays straight from the field. You will be warmly welcomed."
+    "invite": "You can come and pick berries yourself — a special kind of joy. Or buy them in trays straight from the field. You will be warmly welcomed.",
+    "photos": {
+      "bloom": "In bloom",
+      "berries": "First ripe berries",
+      "harvest": "Harvest time",
+      "helpers": "Little helpers",
+      "autumn": "Autumn field"
+    },
+    "openPhoto": "Open photo",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "choose": "Choose a photo"
   },
   "contact": {
     "title": "Contact",
