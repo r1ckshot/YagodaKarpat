@@ -12,7 +12,7 @@ import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
 import { BODY_TEXT } from '@/lib/typography';
 import { LIGHTBOX_SIZES, prefetchImages } from '@/lib/prefetchImages';
-import { SECTION_FRAME } from '@/lib/layout';
+import { FOCUS_RING, SECTION_FRAME } from '@/lib/layout';
 
 import bloomImg   from '../../../public/images/gallery/blueberry-blooming.webp';
 import berriesImg from '../../../public/images/gallery/ripe-berries.webp';
@@ -73,23 +73,10 @@ export default function GallerySection() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') setOpen(Math.min(LAST, open + 1));
-      if (e.key === 'ArrowLeft')  setOpen(Math.max(0, open - 1));
-      if (e.key === 'Escape')     setOpen(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-
   const goTo = (i: number) => {
     const el = listRef.current;
-    if (el) el.scrollTo({ left: (i / LAST) * scrollRange(el), behavior: 'smooth' });
+    if (el) el.scrollTo({ left: (i / LAST) * scrollRange(el) });
   };
-
-  const ring = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-4 focus-visible:ring-offset-dark';
 
   return (
     <section
@@ -112,7 +99,7 @@ export default function GallerySection() {
         <ol
           ref={listRef}
           onScroll={syncStrip}
-          className="relative flex gap-4 md:gap-6 py-2 -my-2 px-[12%] md:[--photo-h:clamp(14rem,min(51svh,70vw),44rem)] md:px-[calc(50%_-_var(--photo-h)*0.375)] overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative flex gap-4 md:gap-6 py-2 -my-2 px-[12%] md:[--photo-h:clamp(14rem,min(51svh,70vw),44rem)] md:px-[calc(50%_-_var(--photo-h)*0.375)] overflow-x-auto motion-safe:scroll-smooth snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {PHOTOS.map(({ key, image }, i) => (
             <li key={key} className="shrink-0 w-full md:w-auto snap-center">
@@ -120,7 +107,7 @@ export default function GallerySection() {
                 type="button"
                 onClick={() => setOpen(i)}
                 aria-label={`${t('openPhoto')}: ${t(`photos.${key}`)}`}
-                className={`group relative block w-full md:w-auto aspect-[3/4] md:h-(--photo-h) overflow-hidden rounded-3xl cursor-zoom-in ${ring}`}
+                className={`group relative block w-full md:w-auto aspect-[3/4] md:h-(--photo-h) overflow-hidden rounded-3xl cursor-zoom-in ${FOCUS_RING}`}
               >
                 <Image
                   src={image}
@@ -150,7 +137,7 @@ export default function GallerySection() {
               onClick={() => goTo(i)}
               aria-label={t(`photos.${key}`)}
               aria-pressed={i === active}
-              className={`p-2 rounded-full ${ring}`}
+              className={`p-2 rounded-full ${FOCUS_RING}`}
             >
               <span className={`block h-2 rounded-full transition-all duration-300 ${i === active ? 'w-6 bg-cream' : 'w-2 bg-cream/35'}`} />
             </button>

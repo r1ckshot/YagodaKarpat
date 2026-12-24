@@ -7,7 +7,6 @@ interface SectionRevealProps {
   children: React.ReactNode;
   className?: string;
   delay?: number;
-  y?: number;
 }
 
 // One observer for every reveal on the page; each element is dropped after its first hit.
@@ -32,7 +31,6 @@ export default function SectionReveal({
   children,
   className = '',
   delay = 0,
-  y = 24,
 }: SectionRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -55,7 +53,7 @@ export default function SectionReveal({
     <div
       ref={ref}
       className={`reveal ${className}`}
-      style={{ '--reveal-delay': `${delay}s`, '--reveal-y': `${y}px` } as React.CSSProperties}
+      style={{ '--reveal-delay': `${delay}s` } as React.CSSProperties}
     >
       {children}
     </div>

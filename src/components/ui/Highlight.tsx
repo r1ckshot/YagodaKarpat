@@ -2,7 +2,6 @@ interface HighlightProps {
   children: React.ReactNode;
   /** Whether the underline should be drawn (typically tied to a useInView result). */
   inView: boolean;
-  color?: 'blueberry' | 'berry';
   /** Seconds to wait after inView before the underline starts drawing. */
   delay?: number;
   className?: string;
@@ -13,7 +12,6 @@ interface HighlightProps {
 export default function Highlight({
   children,
   inView,
-  color = 'blueberry',
   delay = 0.6,
   className = 'font-semibold text-dark/90',
   as: Tag = 'span',
@@ -22,7 +20,7 @@ export default function Highlight({
     <Tag
       className={className}
       style={{
-        backgroundImage: `linear-gradient(color-mix(in srgb, var(--color-${color}) 90%, transparent), color-mix(in srgb, var(--color-${color}) 75%, transparent))`,
+        backgroundImage: 'linear-gradient(color-mix(in srgb, var(--color-blueberry) 90%, transparent), color-mix(in srgb, var(--color-blueberry) 75%, transparent))',
         backgroundRepeat: 'no-repeat',
         backgroundSize: inView ? '100% 2px' : '0% 2px',
         backgroundPosition: 'bottom 3px left 0',

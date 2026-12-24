@@ -1,6 +1,6 @@
 # 🫐 Ягода Карпат — Blueberry Estate Website
 
-**A production website for our family-run blueberry estate nestled in the Carpathian foothills of Ukraine.**
+**A production website for a blueberry estate nestled in the Carpathian foothills of Ukraine.**
 
 🔗 **Live site:** [ЯгодаКарпат.укр](https://ягодакарпат.укр)
 
@@ -11,26 +11,25 @@
 ## ✨ Sections
 
 ### 🎬 Intro Splash
-- Layered logo animation with blur, scale, and draw effects
-- Smooth transition into the navbar on completion
+- Layered logo animation on the first visit, dissolving into the hero video
 
 ### 🎥 Hero
 - Dual video background — portrait and landscape variants
-- Animated tagline, live season status badge, pulsing CTA
+- Animated tagline, live season status badge
 
 ### 🌿 About
 - Estate story and mission with highlighted text
-- Animated counters and photo lightbox
+- Photo lightbox
 
 ### 🫐 Varieties
 - Three blueberry varieties — Duke, Chandler, Elliott
-- Sticky scroll on desktop, sequential reveal on mobile
+- Fade carousel on desktop, swipe carousel on mobile
 
 ### 🌱 How We Grow
-- SVG-drawn timeline across 5 cultivation steps
+- SVG wave timeline across 5 cultivation steps, vertical on mobile
 
 ### 🖼️ Gallery
-- Real field photography with full-screen lightbox viewer
+- Captioned photo strip with a full-screen lightbox viewer
 
 ### 📞 Contact
 - Phone numbers, Instagram, TikTok, region location
@@ -57,13 +56,12 @@ Every decision was mine. Claude accelerated execution; I owned the vision.
 
 ## 📚 What I Learned
 
-- Responsive design for real devices — `dvh`, `clamp()`, `env(safe-area-inset-*)`, orientation-aware breakpoints for notches and gesture bars on Android and iOS
+- Responsive design for real devices — `svh`, `clamp()`, `env(safe-area-inset-*)`, orientation-aware breakpoints for notches and gesture bars on Android and iOS
 - Multi-layer intro splash animation and scroll-triggered transitions with Framer Motion
 - Bilingual architecture with `next-intl` — UA/EN with animated language switching
 - Custom Cyrillic domain (`ягодакарпат.укр`) registration and Vercel deployment from scratch
 
 ## 👨‍💻 Author
 
-**Mykhailo Kapustianyk**
 - GitHub: [@r1ckshot](https://github.com/r1ckshot)
 - Year: 2026

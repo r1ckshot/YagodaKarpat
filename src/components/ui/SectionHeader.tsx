@@ -22,7 +22,6 @@ interface SectionHeaderProps {
   title: string;
   align?: 'start' | 'center';
   titleColor?: 'cream' | 'dark';
-  eyebrowRowClassName?: string;
   /** Replaces the default title margin-bottom. */
   titleMarginClassName?: string;
   /** Appended alongside the title margin. */
@@ -35,7 +34,6 @@ export default function SectionHeader({
   title,
   align = 'center',
   titleColor = 'dark',
-  eyebrowRowClassName = '',
   titleMarginClassName = 'mb-0',
   titleClassName = '',
 }: SectionHeaderProps) {
@@ -45,7 +43,7 @@ export default function SectionHeader({
   return (
     <div className={`flex flex-col ${center ? 'items-center text-center' : 'items-start text-left'}`}>
       <SectionReveal>
-        <div className={`flex items-center gap-3 sm:gap-4 ${EYEBROW_TEXT[titleColor]} mb-[clamp(0.875rem,2.2svh,1.5rem)] ${eyebrowRowClassName}`}>
+        <div className={`flex items-center gap-3 sm:gap-4 ${EYEBROW_TEXT[titleColor]} mb-[clamp(0.875rem,2.2svh,1.5rem)]`}>
           <SectionMotif motif={motif} className={art} />
           <p className={`font-body text-sm sm:text-base uppercase tracking-[0.3em] font-semibold ${center ? 'pl-[0.3em]' : ''}`}>
             {eyebrow}

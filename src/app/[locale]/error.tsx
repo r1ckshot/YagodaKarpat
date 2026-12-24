@@ -34,7 +34,7 @@ export default function LocaleError({
             <button
               type="button"
               onClick={reset}
-              className="cursor-pointer rounded-full bg-forest px-8 py-3 font-body text-[clamp(1rem,0.95rem_+_0.3vw,1.125rem)] text-cream transition-colors hover:bg-berry"
+              className="cursor-pointer rounded-full bg-forest-deep px-8 py-3 font-body text-[clamp(1rem,0.95rem_+_0.3vw,1.125rem)] text-cream transition-colors hover:bg-berry"
             >
               {t('retry')}
             </button>

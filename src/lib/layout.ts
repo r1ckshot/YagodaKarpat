@@ -8,3 +8,7 @@ export const SECTION_FRAME =
 export const PAGE_WIDTH = 'w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto';
 export const PAGE_SIDES =
   'pl-[max(1.5rem,env(safe-area-inset-left,0px))] pr-[max(1.5rem,env(safe-area-inset-right,0px))] md:pl-[max(2.5rem,env(safe-area-inset-left,0px))] md:pr-[max(2.5rem,env(safe-area-inset-right,0px))]';
+
+/** Keyboard focus ring of the controls on dark backgrounds. */
+export const FOCUS_RING =
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-4 focus-visible:ring-offset-dark';

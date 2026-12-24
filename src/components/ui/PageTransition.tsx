@@ -35,6 +35,8 @@ export default function PageTransition() {
     };
 
     registerCoverHandler(() => new Promise<void>(resolve => {
+      // Animations turned off in the system: the language changes without the curtain
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { resolve(); return; }
       setActive(true);
       // Stripes enter from right, top-to-bottom stagger
       stripes.forEach((el, i) =>
@@ -44,6 +46,7 @@ export default function PageTransition() {
     }));
 
     registerRevealHandler(() => {
+      if (root.style.visibility !== 'visible') return; // nothing is covered
       setTimeout(() => {
         // All stripes exit simultaneously — clean single-plate flip
         stripes.forEach(el =>

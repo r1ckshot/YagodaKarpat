@@ -3,16 +3,17 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { PiPhoneLight, PiMapPinLight, PiInstagramLogoLight, PiTiktokLogoLight, PiArrowUpRightLight, PiArrowsOutSimpleLight } from 'react-icons/pi';
+import { PiPhoneLight, PiMapPinLight, PiInstagramLogoLight, PiTiktokLogoLight, PiArrowUpRightLight } from 'react-icons/pi';
 import { AnimatePresence } from 'framer-motion';
 
 import SectionReveal from '@/components/ui/SectionReveal';
 import SectionHeader from '@/components/ui/SectionHeader';
 import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
+import ZoomHint from '@/components/ui/ZoomHint';
 import storksImg from '../../../public/images/sections/contact-storks.webp';
 import { BODY_TEXT } from '@/lib/typography';
-import { SECTION_FRAME } from '@/lib/layout';
+import { PAGE_WIDTH, SECTION_FRAME } from '@/lib/layout';
 
 const PHONES = [
   { display: '098 804 07 63', tel: '+380988040763' },
@@ -33,7 +34,7 @@ export default function ContactSection() {
 
   return (
     <section id="contact" className={`relative bg-cream ${SECTION_FRAME} border-t border-dark/10`}>
-      <div className="flex-1 flex flex-col w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
+      <div className={`flex-1 flex flex-col ${PAGE_WIDTH} px-6 md:px-10`}>
         <div className="mb-[clamp(2.5rem,7svh,5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
           <SectionHeader motif="contact" eyebrow={t('title')} title={t('subtitle')} align="start" />
         </div>
@@ -113,9 +114,7 @@ export default function ContactSection() {
                 className="w-full h-auto aspect-[16/9] lg:aspect-auto lg:h-[clamp(18rem,60svh,40rem)] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 sizes="(min-width: 1024px) 40vw, 100vw"
               />
-              <span aria-hidden="true" className="absolute bottom-3 right-3 size-10 rounded-full bg-cream/90 text-blueberry flex items-center justify-center shadow-md transition-colors duration-200 group-hover:bg-blueberry group-hover:text-cream">
-                <PiArrowsOutSimpleLight size={22} />
-              </span>
+              <ZoomHint />
             </button>
           </SectionReveal>
         </div>

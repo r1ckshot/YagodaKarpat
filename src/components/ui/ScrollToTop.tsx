@@ -15,9 +15,10 @@ const isWanted = (y: number, goingDown: boolean) =>
 
 export default function ScrollToTop() {
   const t = useTranslations('nav');
-  const visible =useScrollPosition(isWanted);
+  const visible = useScrollPosition(isWanted);
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Smooth through `scroll-behavior` in globals.css
+  const scrollToTop = () => window.scrollTo({ top: 0 });
 
   return (
     <AnimatePresence>

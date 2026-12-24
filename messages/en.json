@@ -13,6 +13,7 @@
     "toTop": "Back to top"
   },
   "lightbox": {
+    "label": "Photo",
     "close": "Close"
   },
   "hero": {
@@ -21,12 +22,6 @@
     "cta": "Learn more",
     "seasonOpen": "Season open",
     "seasonClosed": "Season: July - September"
-  },
-  "season": {
-    "open": "Season open",
-    "closed": "Out of season",
-    "period": "July–September",
-    "opensIn": "Opening in July"
   },
   "about": {
     "title": "About Us",
@@ -93,7 +88,6 @@
   "gallery": {
     "title": "Gallery",
     "subtitle": "Carpathian fields through the eyes of the heart",
-    "invite": "You can come and pick berries yourself — a special kind of joy. Or buy them in trays straight from the field. You will be warmly welcomed.",
     "photos": {
       "bloom": "In bloom",
       "berries": "First ripe berries",

@@ -4,15 +4,15 @@ import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { AnimatePresence } from 'framer-motion';
-import { PiArrowsOutSimpleLight } from 'react-icons/pi';
 
 import ArrowButton from '@/components/ui/ArrowButton';
 import SectionReveal from '@/components/ui/SectionReveal';
 import SectionHeader from '@/components/ui/SectionHeader';
 import Lightbox from '@/components/ui/Lightbox';
 import LightboxImage from '@/components/ui/LightboxImage';
+import ZoomHint from '@/components/ui/ZoomHint';
 import { BODY_TEXT, ITEM_TITLE } from '@/lib/typography';
-import { SECTION_FRAME } from '@/lib/layout';
+import { FOCUS_RING, PAGE_WIDTH, SECTION_FRAME } from '@/lib/layout';
 
 import dukeImg     from '../../../public/images/varieties/duke.webp';
 import chandlerImg from '../../../public/images/varieties/chandler.webp';
@@ -52,17 +52,15 @@ export default function VarietiesSection() {
   };
   const swipeTo = (i: number) => {
     const el = listRef.current;
-    if (el) el.scrollTo({ left: i * slideStep(el), behavior: 'smooth' });
+    if (el) el.scrollTo({ left: i * slideStep(el) });
   };
-
-  const ring = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-4 focus-visible:ring-offset-dark';
 
   return (
     <section
       id="varieties"
       className={`relative bg-dark ${SECTION_FRAME}`}
     >
-      <div className="flex-1 flex flex-col w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 md:px-10">
+      <div className={`flex-1 flex flex-col ${PAGE_WIDTH} px-6 md:px-10`}>
         <div className="mb-[clamp(1.75rem,4svh,2.5rem)] md:mb-[clamp(1.25rem,3.5svh,2.5rem)]">
           <SectionHeader
             motif="varieties"
@@ -79,7 +77,7 @@ export default function VarietiesSection() {
         <ol
           ref={listRef}
           onScroll={onSwipe}
-          className="flex gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain -mx-6 px-6 scroll-px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:gap-0 md:overflow-visible md:snap-none md:mx-0 md:px-0"
+          className="flex gap-4 overflow-x-auto motion-safe:scroll-smooth snap-x snap-mandatory overscroll-x-contain -mx-6 px-6 scroll-px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:gap-0 md:overflow-visible md:snap-none md:mx-0 md:px-0"
         >
           {VARIETIES.map(({ key, image, month }, i) => {
             const shown = i === active;
@@ -96,7 +94,7 @@ export default function VarietiesSection() {
                     type="button"
                     onClick={() => setOpen(i)}
                     aria-label={`${t('openPhoto')}: ${t(`${key}.name`)}`}
-                    className={`group relative block w-full overflow-hidden rounded-3xl cursor-zoom-in aspect-square md:aspect-[4/5] md:w-auto md:h-[clamp(16rem,min(56svh,55vw),46rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:h-[72svh] ${ring}`}
+                    className={`group relative block w-full overflow-hidden rounded-3xl cursor-zoom-in aspect-square md:aspect-[4/5] md:w-auto md:h-[clamp(16rem,min(56svh,55vw),46rem)] [@media_(orientation:landscape)_and_(max-height:480px)]:h-[72svh] ${FOCUS_RING}`}
                   >
                     <Image
                       src={image}
@@ -106,10 +104,7 @@ export default function VarietiesSection() {
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       sizes="(max-width: 767px) 86vw, 40vw"
                     />
-                    {/* Zoom hint: tells that the photo opens full size */}
-                    <span aria-hidden="true" className="absolute bottom-3 right-3 size-10 rounded-full bg-cream/90 text-blueberry flex items-center justify-center shadow-md transition-colors duration-200 group-hover:bg-blueberry group-hover:text-cream">
-                      <PiArrowsOutSimpleLight size={22} />
-                    </span>
+                    <ZoomHint />
                   </button>
 
                   <div>
@@ -147,7 +142,7 @@ export default function VarietiesSection() {
               onClick={() => swipeTo(i)}
               aria-label={t(`${key}.name`)}
               aria-pressed={i === active}
-              className={`p-2 rounded-full ${ring}`}
+              className={`p-2 rounded-full ${FOCUS_RING}`}
             >
               <span className={`block h-2 rounded-full transition-all duration-300 ${i === active ? 'w-6 bg-cream' : 'w-2 bg-cream/35'}`} />
             </button>
@@ -164,7 +159,7 @@ export default function VarietiesSection() {
                 type="button"
                 onClick={() => setActive(i)}
                 aria-pressed={i === active}
-                className={`font-body text-sm lg:text-base uppercase tracking-[0.25em] font-semibold pb-1 border-b transition-colors duration-200 ${ring} ${i === active ? 'text-cream border-cream' : 'text-cream/50 border-transparent hover:text-cream/80'}`}
+                className={`font-body text-sm lg:text-base uppercase tracking-[0.25em] font-semibold pb-1 border-b transition-colors duration-200 ${FOCUS_RING} ${i === active ? 'text-cream border-cream' : 'text-cream/50 border-transparent hover:text-cream/80'}`}
               >
                 {t(`${key}.name`)}
               </button>

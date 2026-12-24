@@ -39,6 +39,7 @@ export async function generateMetadata({
     },
     openGraph: {
       type: 'website',
+      url: `${BASE_URL}/${locale}`,
       locale: isUk ? 'uk_UA' : 'en_US',
       alternateLocale: isUk ? 'en_US' : 'uk_UA',
       title: t('title'),
@@ -49,7 +50,7 @@ export async function generateMetadata({
           url: '/images/og-image.jpg',
           width: 1424,
           height: 752,
-          alt: 'Ягода Карпат — лохинове господарство',
+          alt: t('title'),
         },
       ],
     },

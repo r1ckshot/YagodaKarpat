@@ -10,11 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#F8F5F0',
     theme_color: '#008549',
     icons: [
-      {
-        src: '/images/logo/blueberry-v2.webp',
-        sizes: 'any',
-        type: 'image/webp',
-      },
+      { src: '/images/icon-192-v1.png', sizes: '192x192', type: 'image/png' },
+      { src: '/images/icon-512-v1.png', sizes: '512x512', type: 'image/png' },
     ],
   };
 }

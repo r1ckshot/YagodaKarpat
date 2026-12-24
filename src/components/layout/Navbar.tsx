@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
@@ -26,6 +26,7 @@ export default function Navbar() {
   const isAtTop = useScrollPosition(isNearTop);
   const scrollingDown = useScrollPosition(isScrollingDown);
   const [menuOpen, setMenuOpen] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
 
   // Close menu when resizing to desktop
   useEffect(() => {
@@ -36,11 +37,24 @@ export default function Navbar() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // The open menu covers the whole screen: the page behind it must not scroll
+  // The open menu covers the whole screen: the page behind it must not scroll or take the keyboard focus.
+  // Escape closes the menu.
   useEffect(() => {
     if (!menuOpen) return;
+    const behind = document.querySelectorAll<HTMLElement>('header ~ *');
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      burgerRef.current?.focus();
+    };
     document.documentElement.style.overflow = 'hidden';
-    return () => { document.documentElement.style.overflow = ''; };
+    behind.forEach(el => { el.inert = true; });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.documentElement.style.overflow = '';
+      behind.forEach(el => { el.inert = false; });
+      window.removeEventListener('keydown', onKey);
+    };
   }, [menuOpen]);
 
   const isHidden = scrollingDown && !menuOpen;
@@ -49,7 +63,7 @@ export default function Navbar() {
     <header
       // Fades in with the hero entrance (after the splash on a first visit)
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)', ...entrance(3.1, 0.1, 'yk-fade') }}
-      className={`yk-in fixed top-0 left-0 right-0 z-50 transition-transform duration-200 ${
+      className={`yk-in fixed top-0 left-0 right-0 z-50 transition-transform duration-200 has-[:focus-visible]:translate-y-0 ${
         isHidden ? '-translate-y-full' : 'translate-y-0'
       }`}
     >
@@ -86,6 +100,7 @@ export default function Navbar() {
 
           {/* Tablet/mobile: burger, 44 px touch area with the icon on the page margin */}
           <button
+            ref={burgerRef}
             className="lg:hidden size-11 -mr-2.5 flex items-center justify-center text-cream/90 hover:text-cream transition-colors duration-200"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={t('menu')}

@@ -16,7 +16,7 @@ export default function Footer() {
         <p className="flex items-center gap-3 font-body text-[1.0625rem] text-cream/85 whitespace-nowrap">
           {t('region')}
           <span aria-hidden="true" className="w-px h-4 bg-cream/40" />
-          © 2026
+          © {new Date().getFullYear()}
         </p>
       </div>
     </footer>

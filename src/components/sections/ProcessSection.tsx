@@ -8,7 +8,7 @@ import { FeedingIcon, HarvestIcon, PlantingIcon, SoilIcon, WateringIcon } from '
 import SectionHeader from '@/components/ui/SectionHeader';
 import { EASING } from '@/lib/animations';
 import { BODY_TEXT, ITEM_TITLE } from '@/lib/typography';
-import { SECTION_FRAME } from '@/lib/layout';
+import { PAGE_WIDTH, SECTION_FRAME } from '@/lib/layout';
 
 type StepIcon = typeof SoilIcon;
 
@@ -197,7 +197,7 @@ export default function ProcessSection() {
       id="process"
       className={`relative bg-cream overflow-hidden ${SECTION_FRAME}`}
     >
-      <div className="relative flex-1 flex flex-col w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[90rem] mx-auto px-6 lg:px-3 xl:px-10">
+      <div className={`relative flex-1 flex flex-col ${PAGE_WIDTH} px-6 lg:px-3 xl:px-10`}>
 
         {/* Laptop + desktop (lg+): centred header, wave of steps */}
         <div className="hidden lg:flex flex-1 flex-col">

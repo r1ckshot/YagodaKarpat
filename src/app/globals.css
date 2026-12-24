@@ -4,7 +4,6 @@
   /* Brand colors — extracted from logo */
   --color-forest:     #008549;  /* mountains, "Карпат" text */
   --color-forest-deep: #007d44; /* buttons with cream text: 4.8:1 contrast (forest gives 4.3) */
-  --color-leaf:       #608C2B;  /* leaf on blueberry illustration */
   --color-blueberry:  #3A598C;  /* berry color */
   --color-blueberry-light: #A6BDE3; /* berry color lifted for dark backgrounds: eyebrows, item titles (9:1 on dark) */
   --color-berry:      #CC2E1F;  /* "Ягода" text */
@@ -17,8 +16,8 @@
   --font-body:    'Nunito', sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 /* ── Hero entrance ─────────────────────────────────────────────────────────
@@ -53,7 +52,7 @@ html.yk-intro .yk-cream {
 /* ── Scroll reveal ─────────────────────────────────────────────────────────
    SectionReveal sets data-shown: "in" (scrolled into view, animate) or "now"
    (already on screen at mount, no animation). */
-.reveal { opacity: 0; transform: translateY(var(--reveal-y, 24px)); }
+.reveal { opacity: 0; transform: translateY(24px); }
 .reveal[data-shown] { opacity: 1; transform: none; }
 .reveal[data-shown="in"] {
   transition-property: opacity, transform;

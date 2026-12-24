@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useEffect, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { isSeasonOpen } from '@/config/season';
 import { entrance } from '@/lib/animations';
@@ -19,39 +19,22 @@ const PORTRAIT_QUERY = '(max-width: 767.98px)';
 // source swaps it for this 1x1 GIF where its wrapper is hidden.
 const BLANK_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-function subscribeToViewport(callback: () => void) {
-  const mq = window.matchMedia(LANDSCAPE_QUERY);
-  mq.addEventListener('change', callback);
-  return () => mq.removeEventListener('change', callback);
-}
-
 // null on the server and during hydration — no video in SSR HTML, posters cover the gap
-function useIsLandscapeViewport(): boolean | null {
-  return useSyncExternalStore(
-    subscribeToViewport,
-    () => window.matchMedia(LANDSCAPE_QUERY).matches,
-    () => null,
-  );
+function useMediaQuery(query: string): boolean | null {
+  const subscribe = useCallback((callback: () => void) => {
+    const mq = window.matchMedia(query);
+    mq.addEventListener('change', callback);
+    return () => mq.removeEventListener('change', callback);
+  }, [query]);
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => null);
 }
 
 // Touch devices (phone in landscape, tablets) and small windows get the 720p file
 // (8.9 MB instead of 21.8 MB): the 1080p one stalled on a phone in landscape.
 const LIGHT_VIDEO_QUERY = '(pointer: coarse), (max-width: 1279.98px)';
 
-function subscribeToLightVideo(callback: () => void) {
-  const mq = window.matchMedia(LIGHT_VIDEO_QUERY);
-  mq.addEventListener('change', callback);
-  return () => mq.removeEventListener('change', callback);
-}
-
-function useLandscapeVideoSrc(): string {
-  const light = useSyncExternalStore(
-    subscribeToLightVideo,
-    () => window.matchMedia(LIGHT_VIDEO_QUERY).matches,
-    () => false,
-  );
-  return light ? '/videos/hero-landscape-720p-v1.mp4' : '/videos/hero-landscape-v3.mp4';
-}
+// Visitors who turned animations off in their system see the still poster instead of the video.
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 const emptySubscribe = () => () => {};
 
@@ -104,10 +87,14 @@ export default function HeroSection() {
   const portraitPosterRef  = useRef<HTMLImageElement>(null);
   const landscapePosterRef = useRef<HTMLImageElement>(null);
   const fadeRef            = useRef<HTMLDivElement>(null);
-  const isLandscapeViewport = useIsLandscapeViewport();
+  const isLandscapeViewport = useMediaQuery(LANDSCAPE_QUERY);
+  const motionAllowed = useMediaQuery(REDUCED_MOTION_QUERY) === false;
   const pageLoaded = usePageLoaded();
-  const showPortraitVideo = isLandscapeViewport === false && pageLoaded;
-  const landscapeVideoSrc = useLandscapeVideoSrc();
+  const showPortraitVideo = motionAllowed && isLandscapeViewport === false && pageLoaded;
+  const showLandscapeVideo = motionAllowed && isLandscapeViewport === true;
+  const landscapeVideoSrc = useMediaQuery(LIGHT_VIDEO_QUERY)
+    ? '/videos/hero-landscape-720p-v1.mp4'
+    : '/videos/hero-landscape-v3.mp4';
   const seasonOpen = useSeasonOpen();
 
   // The landscape video plays once. The dark layer fades in over its last FADE_SECONDS
@@ -129,12 +116,13 @@ export default function HeroSection() {
   };
 
   // Runs when the active video (un)mounts — restore posters hidden by a previous
-  // video (crossing the md boundary swaps videos), then nudge playback in case
+  // video (crossing the md boundary swaps videos) and lift the dark layer, then nudge playback in case
   // autoPlay was blocked. onPlaying (not onPlay, which fires before any data has
   // arrived) hides the poster only once frames are actually rolling.
   useEffect(() => {
     if (portraitPosterRef.current)  portraitPosterRef.current.style.opacity  = '1';
     if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '1';
+    if (fadeRef.current) fadeRef.current.style.opacity = '0';
     portraitVideoRef.current?.play().catch(() => {});
 
     // Landscape video has no autoPlay: on the first visit it starts as the cream splash begins
@@ -146,7 +134,7 @@ export default function HeroSection() {
     const delay = intro ? Math.max(0, INTRO_VIDEO_START * 1000 - performance.now()) : 0;
     const timer = setTimeout(() => { video.play().catch(() => {}); }, delay);
     return () => clearTimeout(timer);
-  }, [isLandscapeViewport, showPortraitVideo, landscapeVideoSrc]);
+  }, [showLandscapeVideo, showPortraitVideo, landscapeVideoSrc]);
 
   return (
     // Two heights on purpose: the background fills the LARGE viewport (lvh, browser bars
@@ -176,7 +164,7 @@ export default function HeroSection() {
 
       {/* Landscape video — tablet and desktop */}
       <div className="absolute inset-0 hidden md:block">
-        {isLandscapeViewport === true && (
+        {showLandscapeVideo && (
           <video
             key={landscapeVideoSrc}
             ref={landscapeVideoRef}
@@ -220,6 +208,7 @@ export default function HeroSection() {
 
         {/* Tagline */}
         <h1 className="font-heading max-w-[11em] text-[clamp(2.375rem,1.3rem_+_2.9vw,4.5rem)] [@media_(max-width:380px)]:text-[2.125rem] [@media_(orientation:landscape)_and_(max-height:480px)]:text-[2.25rem] text-cream leading-tight mb-[clamp(0.5rem,1.5svh,1rem)]">
+          {/* The space after each word takes no room (end of an inline-block): it is for copying, search and screen readers */}
           {words.map((word, i) => {
             const isAccent = ACCENT_WORDS.has(word.toLowerCase());
             const wordStyle = entrance(
@@ -229,7 +218,7 @@ export default function HeroSection() {
             );
             return isAccent ? (
               <span key={i} className="yk-in inline-block mr-[0.3em] last:mr-0 relative" style={wordStyle}>
-                {word}
+                {word}{' '}
                 <svg
                   viewBox="0 0 100 18"
                   className="absolute left-0 bottom-[-14px] w-full h-[18px]"
@@ -254,7 +243,7 @@ export default function HeroSection() {
               </span>
             ) : (
               <span key={i} className="yk-in inline-block mr-[0.3em] last:mr-0" style={wordStyle}>
-                {word}
+                {word}{' '}
               </span>
             );
           })}

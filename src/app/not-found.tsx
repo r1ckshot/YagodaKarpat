@@ -24,7 +24,7 @@ export default async function NotFound() {
       action={
         <Link
           href={`/${routing.defaultLocale}`}
-          className="inline-flex items-center rounded-full bg-forest px-8 py-3 font-body text-[clamp(1rem,0.95rem_+_0.3vw,1.125rem)] text-cream transition-colors hover:bg-berry"
+          className="inline-flex items-center rounded-full bg-forest-deep px-8 py-3 font-body text-[clamp(1rem,0.95rem_+_0.3vw,1.125rem)] text-cream transition-colors hover:bg-berry"
         >
           {tUk('cta')}
           <span aria-hidden="true" className="mx-3 inline-block w-px self-stretch bg-cream/45" />
