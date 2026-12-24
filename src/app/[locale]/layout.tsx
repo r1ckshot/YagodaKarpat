@@ -33,8 +33,8 @@ export async function generateMetadata({
       languages: {
         uk: `${BASE_URL}/uk`,
         en: `${BASE_URL}/en`,
-        // The bare domain picks the language per visitor (src/proxy.ts)
-        'x-default': `${BASE_URL}/`,
+        // Not the bare domain: it only redirects (src/proxy.ts), see sitemap.ts
+        'x-default': `${BASE_URL}/en`,
       },
     },
     openGraph: {

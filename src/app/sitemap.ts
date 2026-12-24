@@ -6,12 +6,12 @@ export const dynamic = 'force-static';
 // ягодакарпат.укр in punycode: sitemap URLs must be ASCII and match the canonical links
 const BASE_URL = 'https://xn--80aaajf1bzamiw7k.xn--j1amh';
 
-// List the final canonical locale URLs, not the bare root (it only 307-redirects).
-// x-default is the bare root: it picks the language per visitor (src/proxy.ts).
+// List the final canonical locale URLs, not the bare root (it only redirects, src/proxy.ts).
+// x-default is /en, not the bare root: Google would take the root as the canonical page instead of /en.
 const LANGUAGES = {
   uk: `${BASE_URL}/uk`,
   en: `${BASE_URL}/en`,
-  'x-default': `${BASE_URL}/`,
+  'x-default': `${BASE_URL}/en`,
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

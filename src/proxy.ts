@@ -24,8 +24,9 @@ function pickLocale(request: NextRequest): Locale {
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = `/${pickLocale(request)}`;
-  // 307: the answer depends on the visitor, so browsers must not remember it
-  const response = NextResponse.redirect(url, 307);
+  // 308: with a temporary redirect Google kept the bare domain as the canonical page and dropped /en.
+  // The answer depends on the visitor, so `no-store` below keeps browsers from remembering it.
+  const response = NextResponse.redirect(url, 308);
   response.headers.set('Vary', 'Accept-Language, Cookie');
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
