@@ -6,6 +6,7 @@ import { routing } from '@/i18n/routing';
 import LocaleTransition from '@/components/ui/LocaleTransition';
 import HtmlLang from '@/components/ui/HtmlLang';
 import Navbar from '@/components/layout/Navbar';
+import ScrollToTop from '@/components/ui/ScrollToTop';
 import Footer from '@/components/layout/Footer';
 
 const BASE_URL = 'https://ягодакарпат.укр';
@@ -82,6 +83,7 @@ export default async function LocaleLayout({
     <NextIntlClientProvider messages={messages}>
       <HtmlLang locale={locale} />
       <Navbar />
+      <ScrollToTop />
       <LocaleTransition>
         {children}
       </LocaleTransition>

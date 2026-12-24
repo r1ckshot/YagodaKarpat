@@ -28,6 +28,7 @@ export default function Lightbox({
   hasNext = true,
 }: LightboxProps) {
   const t = useTranslations('gallery');
+  const tLightbox = useTranslations('lightbox');
   return (
     <m.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -38,7 +39,7 @@ export default function Lightbox({
       <button onClick={onClose}
         className="absolute top-4 right-4 text-cream/70 hover:text-cream
                    transition-colors duration-200 z-10"
-        aria-label="Закрити"
+        aria-label={tLightbox('close')}
       >
         <X size={32} />
       </button>

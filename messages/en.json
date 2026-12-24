@@ -9,7 +9,11 @@
     "process": "How We Grow",
     "gallery": "Gallery",
     "contact": "Contact",
-    "menu": "Menu"
+    "menu": "Menu",
+    "toTop": "Back to top"
+  },
+  "lightbox": {
+    "close": "Close"
   },
   "hero": {
     "tagline": "Fine Prykarpattian Blueberries",
@@ -111,7 +115,9 @@
     "social": "Social media",
     "location": "Where to find us",
     "locationLine1": "Prykarpattia,",
-    "locationLine2": "Hora tract"
+    "locationLine2": "Hora tract",
+    "openPhoto": "Open photo",
+    "photoAlt": "Come and visit — Prykarpattia is waiting for you"
   },
   "footer": {
     "region": "Prykarpattia"
