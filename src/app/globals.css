@@ -56,6 +56,18 @@ html .yk-end .yk-in { animation: none; }
   animation: var(--yk-kf) calc(var(--yk-dur) * 1.35) var(--yk-ease, cubic-bezier(0, 0, 0.2, 1)) calc(0.6s + var(--yk-di) * 1.35) both;
 }
 
+/* 404 / error screen: the logo assembles, then the text rises in, at every opening of the screen. Delays are the first
+   (splash) ones from entrance(), played faster so that the message does not keep the visitor waiting. */
+@media (prefers-reduced-motion: no-preference) {
+  html .status-screen .yk-in {
+    animation: var(--yk-kf) calc(var(--yk-dur) * 1.35) var(--yk-ease, cubic-bezier(0, 0, 0.2, 1)) calc(var(--status-start, 0.1s) + var(--yk-di) * 0.65) both;
+  }
+  /* Phones held sideways show no logo here: the text does not wait for it */
+  @media (orientation: landscape) and (max-width: 932px) {
+    .status-screen { --status-start: -0.85s; }
+  }
+}
+
 @keyframes yk-fade     { from { opacity: 0; } }
 @keyframes yk-fade-up  { from { opacity: 0; transform: translateY(12px); } }
 @keyframes yk-pop      { from { opacity: 0; transform: scale(0.8); } }

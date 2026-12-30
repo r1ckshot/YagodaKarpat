@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import StatusScreen from '@/components/ui/StatusScreen';
+import HomeLink from '@/components/ui/HomeLink';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: routing.defaultLocale, namespace: 'notFound' });
@@ -22,14 +22,14 @@ export default async function NotFound() {
       title={tUk('title')}
       textEn={tEn('title')}
       action={
-        <Link
+        <HomeLink
           href={`/${routing.defaultLocale}`}
           className="inline-flex items-center rounded-full bg-forest-deep px-8 py-3 font-body text-[clamp(1rem,0.95rem_+_0.3vw,1.125rem)] text-cream transition-colors hover:bg-berry"
         >
           {tUk('cta')}
           <span aria-hidden="true" className="mx-3 inline-block w-px self-stretch bg-cream/45" />
           <span lang="en">{tEn('cta')}</span>
-        </Link>
+        </HomeLink>
       }
     />
   );
