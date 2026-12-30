@@ -40,10 +40,8 @@ export default function Lightbox({
     const root = document.documentElement;
     dialog?.showModal();
     root.style.overflow = 'hidden';
-    root.style.scrollbarGutter = 'stable'; // keeps the scrollbar's place: the page behind does not shift
     return () => {
       root.style.overflow = '';
-      root.style.scrollbarGutter = '';
       dialog?.close();
     };
   }, []);

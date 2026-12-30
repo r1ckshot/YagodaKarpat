@@ -16,6 +16,9 @@
   --font-body:    'Nunito', sans-serif;
 }
 
+/* The scrollbar's place is always reserved: when an open photo hides the scrollbar, `vw` and the text sized by it stay the same */
+html { scrollbar-gutter: stable; }
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
