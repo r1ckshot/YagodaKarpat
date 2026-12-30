@@ -17,7 +17,7 @@ export default function StatusScreen({
   action: React.ReactNode;
 }) {
   return (
-    <div className="min-h-svh bg-cream flex flex-col items-center justify-center px-6 py-[clamp(4rem,8svh,6rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:py-8 text-center">
+    <div className="status-screen min-h-svh bg-cream flex flex-col items-center justify-center px-6 py-[clamp(4rem,8svh,6rem)] [@media_(orientation:landscape)_and_(max-width:932px)]:py-8 text-center">
       {/* Full logo — fluid width capped by vw and svh so it never overflows short
           viewports; hidden entirely on landscape phones (same query as HeroSection)
           so the message and action fit without scrolling */}
