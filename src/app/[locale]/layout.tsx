@@ -11,6 +11,9 @@ import Footer from '@/components/layout/Footer';
 
 const BASE_URL = 'https://ягодакарпат.укр';
 
+// The static pages are rebuilt once a day, so the year in the footer changes without a deploy
+export const revalidate = 86400;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
