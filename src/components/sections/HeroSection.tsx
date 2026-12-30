@@ -6,6 +6,7 @@ import { isSeasonOpen } from '@/config/season';
 import { entrance } from '@/lib/animations';
 import { PAGE_WIDTH, PAGE_SIDES } from '@/lib/layout';
 import IntroSplash from '@/components/sections/IntroSplash';
+import HeroLogo from '@/components/ui/HeroLogo';
 
 const ACCENT_WORDS = new Set(['лохина', 'blueberries']);
 
@@ -30,7 +31,7 @@ function useMediaQuery(query: string): boolean | null {
 }
 
 // Touch devices (phone in landscape, tablets) and small windows get the 720p file
-// (8.9 MB instead of 21.8 MB): the 1080p one stalled on a phone in landscape.
+// (7 MB instead of 17 MB): the 1080p one stalled on a phone in landscape.
 const LIGHT_VIDEO_QUERY = '(pointer: coarse), (max-width: 1279.98px)';
 
 // Visitors who turned animations off in their system see the still poster instead of the video.
@@ -71,8 +72,11 @@ const WORD_STAGGER = [0.06, 0.04] as const;
 // First visit: seconds from first paint when the landscape video starts (cream dissolves 2.5-3.9 s).
 const INTRO_VIDEO_START = 2.4;
 
+// Landscape video, seconds: the camera stands still from here on and the big logo slides in from the right.
+const LOGO_AT = 29.3;
+
 // Matches the dark layer's duration-[1500ms] below.
-const FADE_SECONDS = 1.5;
+const FADE_MS = 1500;
 
 const BUTTON =
   'inline-flex items-center px-6 [@media_(max-width:380px)]:px-5 sm:px-8 py-3.5 rounded-full border font-body text-[1.0625rem] sm:text-lg font-semibold whitespace-nowrap transition-colors duration-200';
@@ -87,32 +91,35 @@ export default function HeroSection() {
   const portraitPosterRef  = useRef<HTMLImageElement>(null);
   const landscapePosterRef = useRef<HTMLImageElement>(null);
   const fadeRef            = useRef<HTMLDivElement>(null);
+  const sectionRef         = useRef<HTMLElement>(null);
+  const restartTimer       = useRef<number | undefined>(undefined);
   const isLandscapeViewport = useMediaQuery(LANDSCAPE_QUERY);
   const motionAllowed = useMediaQuery(REDUCED_MOTION_QUERY) === false;
   const pageLoaded = usePageLoaded();
   const showPortraitVideo = motionAllowed && isLandscapeViewport === false && pageLoaded;
   const showLandscapeVideo = motionAllowed && isLandscapeViewport === true;
   const landscapeVideoSrc = useMediaQuery(LIGHT_VIDEO_QUERY)
-    ? '/videos/hero-landscape-720p-v1.mp4'
-    : '/videos/hero-landscape-v3.mp4';
+    ? '/videos/hero-landscape-720p-v3.mp4'
+    : '/videos/hero-landscape-v5.mp4';
   const seasonOpen = useSeasonOpen();
 
-  // The landscape video plays once. The dark layer fades in over its last FADE_SECONDS
-  // (fully dark at the last frame), then the video restarts from 0 and the layer fades out.
-  const fadeOutAtEnd = () => {
-    const video = landscapeVideoRef.current;
-    const fade = fadeRef.current;
-    if (!video || !fade || !video.duration) return;
-    if (video.duration - video.currentTime <= FADE_SECONDS) fade.style.opacity = '1';
+  // The landscape video plays once: over its still last shot the logo slides in (data-logo on the
+  // section), on the last frame everything fades to dark, then the video restarts and the dark lifts.
+  const showLogoNearEnd = () => {
+    if ((landscapeVideoRef.current?.currentTime ?? 0) >= LOGO_AT) sectionRef.current?.setAttribute('data-logo', '');
   };
 
   const restartWithFade = () => {
-    const video = landscapeVideoRef.current;
-    if (video) {
-      video.currentTime = 0;
-      video.play().catch(() => {});
-    }
-    if (fadeRef.current) fadeRef.current.style.opacity = '0';
+    if (fadeRef.current) fadeRef.current.style.opacity = '1';
+    restartTimer.current = window.setTimeout(() => {
+      sectionRef.current?.removeAttribute('data-logo');
+      const video = landscapeVideoRef.current;
+      if (video) {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      }
+      if (fadeRef.current) fadeRef.current.style.opacity = '0';
+    }, FADE_MS);
   };
 
   // Runs when the active video (un)mounts — restore posters hidden by a previous
@@ -123,6 +130,7 @@ export default function HeroSection() {
     if (portraitPosterRef.current)  portraitPosterRef.current.style.opacity  = '1';
     if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '1';
     if (fadeRef.current) fadeRef.current.style.opacity = '0';
+    sectionRef.current?.removeAttribute('data-logo');
     portraitVideoRef.current?.play().catch(() => {});
 
     // Landscape video has no autoPlay: on the first visit it starts as the cream splash begins
@@ -133,7 +141,10 @@ export default function HeroSection() {
     const intro = document.documentElement.classList.contains('yk-intro');
     const delay = intro ? Math.max(0, INTRO_VIDEO_START * 1000 - performance.now()) : 0;
     const timer = setTimeout(() => { video.play().catch(() => {}); }, delay);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(restartTimer.current);
+    };
   }, [showLandscapeVideo, showPortraitVideo, landscapeVideoSrc]);
 
   return (
@@ -141,7 +152,7 @@ export default function HeroSection() {
     // hidden) so no strip of the next section shows; the content lives in the SMALL
     // viewport (svh, bars shown) so it is always visible. Neither changes while a mobile
     // address bar slides in and out, so nothing rescales or jumps on scroll.
-    <section id="hero" className="relative h-[100lvh] overflow-hidden">
+    <section ref={sectionRef} id="hero" className="group/hero relative h-[100lvh] overflow-hidden">
 
       {/* Portrait video — mobile only */}
       <div className="absolute inset-0 block md:hidden">
@@ -171,7 +182,7 @@ export default function HeroSection() {
             className="absolute inset-0 w-full h-full object-cover"
             muted playsInline preload="auto" aria-hidden="true"
             onPlaying={() => { if (landscapePosterRef.current) landscapePosterRef.current.style.opacity = '0'; }}
-            onTimeUpdate={fadeOutAtEnd}
+            onTimeUpdate={showLogoNearEnd}
             onEnded={restartWithFade}
           >
             <source src={landscapeVideoSrc} />
@@ -179,12 +190,12 @@ export default function HeroSection() {
         )}
         <picture>
           <source media={PORTRAIT_QUERY} srcSet={BLANK_IMAGE} />
-          <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v3.webp" alt=""
+          <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v4.webp" alt=""
             className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
         </picture>
-        {/* Lights-off between loops: fades in when the video ends, out after the restart */}
-        <div ref={fadeRef} aria-hidden="true"
-          className="absolute inset-0 bg-dark opacity-0 pointer-events-none transition-opacity duration-[1500ms] ease-in-out" />
+        {/* Light mist from the right edge behind the logo; tall screens have no room for the logo */}
+        <div aria-hidden="true"
+          className="absolute inset-0 portrait:hidden opacity-0 group-data-logo/hero:opacity-100 group-data-logo/hero:transition-opacity duration-[1800ms] ease-in-out bg-linear-to-r from-transparent from-47% to-cream/85 to-72%" />
       </div>
 
       {/* Shade under the text only, the rest of the picture stays open: a strip under the menu bar, then the
@@ -194,6 +205,16 @@ export default function HeroSection() {
       <div aria-hidden="true" className="absolute inset-0 portrait:hidden bg-[radial-gradient(ellipse_75%_95%_at_0%_100%,color-mix(in_srgb,var(--color-dark)_92%,transparent)_25%,color-mix(in_srgb,var(--color-dark)_60%,transparent)_60%,transparent)]" />
       {/* Phones held sideways: the text takes half of the picture, so the shade does too */}
       <div aria-hidden="true" className="absolute inset-0 hidden [@media_(orientation:landscape)_and_(max-height:480px)]:block bg-linear-to-r from-dark/70 via-dark/50 via-50% to-transparent to-85%" />
+
+      {/* Logo over the end of the landscape video; it leaves at once, behind the dark layer */}
+      <div aria-hidden="true"
+        className="hidden md:landscape:block absolute right-[4%] top-1/2 w-[min(33vw,72svh)] [@media_(orientation:landscape)_and_(max-height:480px)]:top-[56%] -translate-y-1/2 translate-x-1/2 opacity-0 pointer-events-none group-data-logo/hero:translate-x-0 group-data-logo/hero:opacity-100 group-data-logo/hero:transition-[translate,opacity] duration-[2000ms] delay-300 ease-out">
+        <HeroLogo />
+      </div>
+
+      {/* Lights-off between loops: fades in when the video ends, out after the restart */}
+      <div ref={fadeRef} aria-hidden="true"
+        className="hidden md:block absolute inset-0 bg-dark opacity-0 pointer-events-none transition-opacity duration-[1500ms] ease-in-out" />
 
       {/* First-visit cream splash — above the video, below the content */}
       <IntroSplash />
