@@ -45,6 +45,15 @@ html.yk-intro .yk-cream {
   animation: yk-fade-out 1.4s cubic-bezier(0.4, 0, 0.2, 1) 2.5s both;
 }
 
+/* The same logo at the end of the hero video: plays the entrance of the splash, 1.35 times slower, while the section has
+   data-logo, disappears at once without it. */
+.yk-end { visibility: hidden; }
+html .yk-end .yk-in { animation: none; }
+[data-logo] .yk-end { visibility: visible; }
+[data-logo] .yk-end .yk-in {
+  animation: var(--yk-kf) calc(var(--yk-dur) * 1.35) var(--yk-ease, cubic-bezier(0, 0, 0.2, 1)) calc(0.6s + var(--yk-di) * 1.35) both;
+}
+
 @keyframes yk-fade     { from { opacity: 0; } }
 @keyframes yk-fade-up  { from { opacity: 0; transform: translateY(12px); } }
 @keyframes yk-pop      { from { opacity: 0; transform: scale(0.8); } }

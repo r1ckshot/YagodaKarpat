@@ -72,7 +72,7 @@ const WORD_STAGGER = [0.06, 0.04] as const;
 // First visit: seconds from first paint when the landscape video starts (cream dissolves 2.5-3.9 s).
 const INTRO_VIDEO_START = 2.4;
 
-// Landscape video, seconds: the camera stands still from here on and the big logo slides in from the right.
+// Landscape video, seconds: the camera stands still from here on and the big logo assembles on the right.
 const LOGO_AT = 29.3;
 
 // Matches the dark layer's duration-[1500ms] below.
@@ -103,21 +103,21 @@ export default function HeroSection() {
     : '/videos/hero-landscape-v5.mp4';
   const seasonOpen = useSeasonOpen();
 
-  // The landscape video plays once: over its still last shot the logo slides in (data-logo on the
+  // The landscape video plays once: over its still last shot the logo assembles (data-logo on the
   // section), on the last frame everything fades to dark, then the video restarts and the dark lifts.
   const showLogoNearEnd = () => {
-    if ((landscapeVideoRef.current?.currentTime ?? 0) >= LOGO_AT) sectionRef.current?.setAttribute('data-logo', '');
+    sectionRef.current?.toggleAttribute('data-logo', (landscapeVideoRef.current?.currentTime ?? 0) >= LOGO_AT);
   };
 
   const restartWithFade = () => {
     if (fadeRef.current) fadeRef.current.style.opacity = '1';
     restartTimer.current = window.setTimeout(() => {
-      sectionRef.current?.removeAttribute('data-logo');
       const video = landscapeVideoRef.current;
       if (video) {
         video.currentTime = 0;
         video.play().catch(() => {});
       }
+      sectionRef.current?.removeAttribute('data-logo');
       if (fadeRef.current) fadeRef.current.style.opacity = '0';
     }, FADE_MS);
   };
@@ -193,9 +193,9 @@ export default function HeroSection() {
           <img ref={landscapePosterRef} src="/images/hero-poster-landscape-v4.webp" alt=""
             className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
         </picture>
-        {/* Light mist from the right edge behind the logo; tall screens have no room for the logo */}
+        {/* Light mist from the right edge behind the logo: fades in, leaves at once. Tall screens have no room for the logo */}
         <div aria-hidden="true"
-          className="absolute inset-0 portrait:hidden opacity-0 group-data-logo/hero:opacity-100 group-data-logo/hero:transition-opacity duration-[1800ms] ease-in-out bg-linear-to-r from-transparent from-47% to-cream/85 to-72%" />
+          className="absolute inset-0 portrait:hidden opacity-0 transition-none group-data-logo/hero:opacity-100 group-data-logo/hero:transition-opacity duration-[1800ms] ease-in-out bg-linear-to-r from-transparent from-47% to-cream/85 to-72%" />
       </div>
 
       {/* Shade under the text only, the rest of the picture stays open: a strip under the menu bar, then the
@@ -206,9 +206,9 @@ export default function HeroSection() {
       {/* Phones held sideways: the text takes half of the picture, so the shade does too */}
       <div aria-hidden="true" className="absolute inset-0 hidden [@media_(orientation:landscape)_and_(max-height:480px)]:block bg-linear-to-r from-dark/70 via-dark/50 via-50% to-transparent to-85%" />
 
-      {/* Logo over the end of the landscape video; it leaves at once, behind the dark layer */}
+      {/* Logo over the end of the landscape video (`.yk-end` in globals.css); it leaves at once, behind the dark layer */}
       <div aria-hidden="true"
-        className="hidden md:landscape:block absolute right-[4%] top-1/2 w-[min(33vw,72svh)] [@media_(orientation:landscape)_and_(max-height:480px)]:top-[56%] -translate-y-1/2 translate-x-1/2 opacity-0 pointer-events-none group-data-logo/hero:translate-x-0 group-data-logo/hero:opacity-100 group-data-logo/hero:transition-[translate,opacity] duration-[2000ms] delay-300 ease-out">
+        className="yk-end hidden md:landscape:block absolute right-[4%] top-1/2 w-[min(33vw,72svh)] [@media_(orientation:landscape)_and_(max-height:480px)]:top-[56%] -translate-y-1/2 pointer-events-none">
         <HeroLogo />
       </div>
 
